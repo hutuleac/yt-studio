@@ -9,7 +9,7 @@
 
   function show(el,v){
     el._v=v;
-    el.textContent=el.dataset.pre+v.toLocaleString('en-US',{minimumFractionDigits:+el.dataset.dec,maximumFractionDigits:+el.dataset.dec})+el.dataset.suf;
+    el.textContent=el.dataset.pre+v.toLocaleString(root.lang,{minimumFractionDigits:+el.dataset.dec,maximumFractionDigits:+el.dataset.dec})+el.dataset.suf;
   }
   function count(el,to,instant){
     cancelAnimationFrame(el._r); clearTimeout(el._t);

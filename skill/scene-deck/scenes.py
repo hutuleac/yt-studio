@@ -113,7 +113,8 @@ def bars(head, items, say, suf="", dec=0, note="", hot=0):
         y, w = y0 + i * step, max(6, 860 * v / top)
         svg += text(430, y + h * .5 + 13, lb, fit(lb, 330, 38), anchor="end") + rect(460, y, 860, h, "sand", 8)
         svg += fx("growx", rect(460, y, w, h, "a" if i == hot else "b", 8), 0, .4 + i * .18, t=1.4)
-        svg += count(1345, y + h * .5 + 17, {0: v}, 50, fill="a" if i == hot else "ink", suf=suf, dec=dec, dur=1.4, d=.4 + i * .18)
+        size = min(50, round(165 / (len(f"{v:,.{dec}f}{suf}") * .54)))
+        svg += count(1345, y + h * .5 + 17, {0: v}, size, fill="a" if i == hot else "ink", suf=suf, dec=dec, dur=1.4, d=.4 + i * .18)
     return scene(svg + foot(note), say, _title(head))
 
 
@@ -204,7 +205,7 @@ def matrix(rows, cols, stages, say, head="", note=""):
         svg += "".join(circle(x0 + c * cw, y, r, "none", "line", 3) for c in range(len(cols)))
     for b, (big, unit, marks) in enumerate(stages):
         out = b + 1 if b + 1 < len(stages) else None
-        size = fit(big, 400, 330, "serif")
+        size = fit(big, 400 if big[:1].isdigit() else 330, 330, "serif")
         svg += fx("rise", text(90, 480, big, size, "serif", "a") + block(98, 566, unit, 420, 46 if len(unit) < 16 else 38, "sans", lead=1.25)[0], b, .1, out, t=.9)
         for i, row in enumerate(marks):
             for c, m in enumerate(row):
@@ -288,12 +289,13 @@ def receipts(head, left, right, say, note=""):
     """Two sums side by side. left/right: (title, [(label, amount, hot)], total, colour)."""
     svg = heads(head)
     for k, (title, items, total, c) in enumerate((left, right)):
-        x = 230 + k * 610
-        svg += fx("rise", card(x, 200, 530, 610) + text(x + 44, 280, title, 54, "serif"), 0, .1 + k * .2)
+        x, h = 230 + k * 610, 330 + 56 * max(len(left[1]), len(right[1]))
+        t = 200 + (610 - h) / 2
+        svg += fx("rise", card(x, t, 530, h) + text(x + 44, t + 80, title, 54, "serif"), 0, .1 + k * .2)
         for i, (lb, amt, hot) in enumerate(items):
-            y, f = 345 + i * 56, c if hot else "ink"
+            y, f = t + 145 + i * 56, c if hot else "ink"
             svg += fx("fade", text(x + 44, y, lb, 34, fill=f) + text(x + 486, y, amt, 34, fill=f, anchor="end"), 0 if not hot else 1, .4 + i * .14)
-        yy = 345 + len(items) * 56
+        yy = t + 145 + len(items) * 56
         svg += path(f"M{x+44} {yy-18}H{x+486}", "stone", 3)
         svg += fx("pop", text(x + 486, yy + 130, total, 150, "serif", c, "end"), 2, k * .5)
     return scene(svg + foot(note), say, _title(head))
@@ -356,8 +358,9 @@ def juggle(head, tabs, say, badge="Waiting", ends=("Switching", "Work"), note=""
     return scene(svg + foot(note), say, _title(head))
 
 
-def fanout(head, task, parts, say, ask=None, kicker="Project", note=""):
-    """One thing splits into parallel parts. ask: (index, question) comes back to a person on the last beat."""
+def fanout(head, task, parts, say, ask=None, kicker="Project", note="", progress=True):
+    """One thing splits into parallel parts. ask: (index, question) comes back to a person on the last beat.
+    progress=False drops the bars, for parts that are choices and not work under way."""
     n = len(parts)
     h = min(130, 560 / n - 22)
     ys = [230 + i * (h + 22) for i in range(n)]
@@ -369,10 +372,11 @@ def fanout(head, task, parts, say, ask=None, kicker="Project", note=""):
     svg += fx("draw", path(f"M520 {mid}H700", "a", 5, draw=True), 1, 0, t=.35)
     for i, (y, p) in enumerate(zip(ys, parts)):
         svg += fx("draw", path(f"M700 {mid}V{y+h/2}H900", "a", 5, draw=True), 1, .3, t=.55)
-        svg += fx("left", card(900, y, 610, h) + pip(970, y + h / 2 + 42, .42, mood=i * .7) + text(1040, y + h / 2 - 4, p, fit(p, 440, 38))
-                  + rect(1040, y + h / 2 + 18, 430, 14, "sand", 7), 1, .8 + i * .2)
+        svg += fx("left", card(900, y, 610, h) + pip(970, y + h / 2 + 42, .42, mood=i * .7) + text(1040, y + h / 2 - (4 if progress else -13), p, fit(p, 440, 38))
+                  + (rect(1040, y + h / 2 + 18, 430, 14, "sand", 7) if progress else ""), 1, .8 + i * .2)
         full = (.9, .62, .4, .55, .7, .8)[i % 6]
-        svg += fx("growx", rect(1040, y + h / 2 + 18, 430 * full, 14, "b", 7), 1, 1.3 + i * .2, t=3)
+        if progress:
+            svg += fx("growx", rect(1040, y + h / 2 + 18, 430 * full, 14, "b", 7), 1, 1.3 + i * .2, t=3)
     if ask:
         i, q = ask
         y = ys[i]
@@ -400,11 +404,12 @@ def months(head, names, switch, say, before="laptop", after="cloud", note=""):
     return scene(svg + foot(note), say, _title(head))
 
 
-def sorter(head, items, say, yes="Runs", no="Asks you", judge="The checker", note=""):
-    """A checker sends each item one way or the other. items: [(name, True|False)], one beat each."""
+def sorter(head, items, say, yes="Runs", no="Asks you", judge="The checker", note="", person_waits=True):
+    """A checker sends each item one way or the other. items: [(name, True|False)], one beat each.
+    person_waits=False when the right side is a loss and not somebody who gets asked."""
     svg = heads(head)
     svg += fx("rise", rect(90, 215, 440, 580, "card", 12, "ok", 5) + text(310, 285, yes, fit(yes, 380, 50, "serif"), "serif", "ok", "middle"), 0, .1)
-    svg += fx("rise", rect(1070, 215, 440, 580, "card", 12, "a", 5) + text(1290, 285, no, fit(no, 380, 50, "serif"), "serif", "a", "middle") + person(1290, 792, .9), 0, .25)
+    svg += fx("rise", rect(1070, 215, 440, 580, "card", 12, "a", 5) + text(1290, 285, no, fit(no, 380, 50, "serif"), "serif", "a", "middle") + (person(1290, 792, .9) if person_waits else ""), 0, .25)
     svg += fx("pop", pip(800, 740, 1.35, "b", glasses=True), 0, .4) + fx("fade", text(800, 795, judge, 34, anchor="middle"), 0, .7)
     ny = nn = 0
     for i, (nm, ok) in enumerate(items):
@@ -415,7 +420,7 @@ def sorter(head, items, say, yes="Runs", no="Asks you", judge="The checker", not
         neutral = pill(0, 0, nm, "night", "onnight", size, "mono", 390, 66)
         tone = fx("fade", pill(0, 0, nm, "ok" if ok else "a", None, size, "mono", 390, 66), b, .55)
         svg += fx("drop", at(0, 0, mv(neutral + tone, {0: (800, 400), b: (x, y)}, .6, .75)), b, 0)
-        if not ok:
+        if not ok and person_waits:
             svg += fx("pop", text(1440, 620, "?", 130, "serif", "a", "middle"), b, 1.4)
     if nn > 2 or ny > 5:
         raise SystemExit("sorter fits at most 5 items on the left and 2 on the right")
@@ -464,15 +469,15 @@ def umbrella(first, then, label, fixes, say, note=""):
 
 
 def steps(items, say, note=""):
-    """Numbered steps, one at a time. items: [(title, detail, art)], art = ('cmd', text) | ('add', bad, line, file) | ('icon', name)."""
+    """Numbered steps, one at a time. items: [(title, detail, art)], art = ('cmd'|'ask', text) | ('add', bad, line, file) | ('icon', name)."""
     svg = ""
     for b, (title, detail, art) in enumerate(items):
         out = b + 1 if b + 1 < len(items) else None
         s = text(90, 270, str(b + 1), 250, "serif", "a") + text(275, 260, title, fit(title, 1230, 124, "serif"), "serif")
         s += block(94, 372, detail, 1380, 42, "sans", "soft", lead=1.3)[0]
-        if art[0] == "cmd":
+        if art[0] in ("cmd", "ask"):
             size = fit(art[1], 1320, 46, "mono")
-            s += rect(90, 500, 1420, 130, "night", 12) + text(130, 582, "$", size, "mono", "c2")
+            s += rect(90, 500, 1420, 130, "night", 12) + text(130, 582, "$" if art[0] == "cmd" else ">", size, "mono", "c2")
             s += fx("wipe steady", text(130 + size * 1.2, 582, art[1], size, "mono", "onnight"), b, .7, t=1.3)
         elif art[0] == "add":
             for i in range(2):

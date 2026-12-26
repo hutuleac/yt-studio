@@ -35,10 +35,10 @@ Choose by the shape of the idea. `head` is a string or `[(beat, text), ...]` whe
 ## How it works
 | Scene | Use when | Call |
 |---|---|---|
-| fanout | One thing splits into parallel parts | `fanout(head, task, [parts], say, ask=(index, question), kicker)` |
-| sorter | A check sends things two ways | `sorter(head, [(item, True/False)], say, yes, no, judge)`; at most 5 and 2 |
+| fanout | One thing splits into parallel parts | `fanout(head, task, [parts], say, ask=(index, question), kicker, progress=True)`; progress=False when the parts are choices |
+| sorter | A check sends things two ways | `sorter(head, [(item, True/False)], say, yes, no, judge, person_waits=True)`; at most 5 and 2; person_waits=False when the right side is a loss |
 | juggle | Attention spread over too many things | `juggle(head, [3 to 6 tabs], say, badge, ends)` |
-| steps | Do this, then this | `steps([(title, detail, art)], say)`; art: `("cmd", text)`, `("icon", name)`, `("add", mistake, line, file)` |
+| steps | Do this, then this | `steps([(title, detail, art)], say)`; art: `("cmd", text)` for a shell, `("ask", text)` for a prompt, `("icon", name)`, `("add", mistake, line, file)` |
 | cycle | A habit that repeats | `cycle(head, center, [3 or 4 stops], say)` |
 | timeline | Dated events | `timeline(head, [(when, what)], say)`; 2 to 7 |
 | months | A grid of periods that flips at one point | `months(head, [names], switch, say, before, after)`; up to 12; before/after: laptop, cloud or an icon name |
