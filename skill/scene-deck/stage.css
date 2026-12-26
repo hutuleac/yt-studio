@@ -1,0 +1,104 @@
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink);-webkit-text-size-adjust:100%}
+body{margin:0;font:500 20px/1.5 Geist,system-ui,sans-serif}
+.serif{font-family:Newsreader,Georgia,serif;font-weight:500;letter-spacing:-.022em}
+.sans{font-family:Geist,system-ui,sans-serif;font-weight:500}
+.mono{font-family:"Geist Mono",ui-monospace,monospace;white-space:pre}
+.hot{fill:var(--a)}
+.scene{position:relative;overflow:hidden;background:var(--paper)}
+.scene>svg{display:block;width:100%;height:auto;overflow:visible}
+.say{margin:0;padding:20px 24px 28px;max-width:44em;color:var(--ink);background:var(--paper);position:relative}
+
+/* One scene fills the window; the change between scenes is a hard cut. */
+.js:not(.overview) body{height:100dvh;overflow:hidden}
+.js:not(.overview) .scene{display:none;position:fixed;inset:0;flex-direction:column}
+.js:not(.overview) .scene.live{display:flex}
+.js:not(.overview) .scene>svg{flex:1;min-height:0;height:100%}
+.js:not(.overview) .say{display:none;flex:none;margin:0 auto;width:100%;max-width:none;padding:22px max(24px,calc(50vw - 25em)) 84px;border-top:2px solid var(--line);z-index:1}
+.js.notes:not(.overview) .say{display:block}
+
+/* Motion. --d delay, --t duration, both set per element. */
+.js .fx{transition:opacity .45s ease-out,transform var(--t,.8s) cubic-bezier(.16,1,.3,1),clip-path var(--t,.8s) cubic-bezier(.4,0,.2,1);transition-delay:var(--d,0s);transform-box:fill-box}
+.js .fx:not(.on){opacity:0}
+.js .rise:not(.on){transform:translateY(46px)}
+.js .left:not(.on){transform:translateX(-70px)}
+.js .right:not(.on){transform:translateX(70px)}
+.js .drop{transition-timing-function:ease-out,cubic-bezier(.3,1.35,.5,1)}
+.js .drop:not(.on){transform:translateY(-190px)}
+.js .pop{transform-origin:center;transition-duration:.2s,.5s;transition-timing-function:ease-out,cubic-bezier(.3,1.7,.5,1)}
+.js .pop:not(.on){transform:scale(.3)}
+.js .growx{transform-origin:left center;transition-duration:.01s,var(--t,.8s)}
+.js .growx:not(.on){transform:scaleX(0)}
+.js .growy{transform-origin:center bottom;transition-duration:.01s,var(--t,.8s)}
+.js .growy:not(.on){transform:scaleY(0)}
+.js .wipe{clip-path:inset(-20% -3% -20% -3%);transition-duration:.01s,0s,var(--t,.8s)}
+.js .wipe:not(.on){clip-path:inset(-20% 103% -20% -3%)}
+.js .steady{transition-timing-function:linear}
+.js .draw path{stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset var(--t,.8s) cubic-bezier(.4,0,.2,1);transition-delay:var(--d,0s)}
+.js .draw:not(.on) path{stroke-dashoffset:1}
+.js .quick{transition-duration:.08s}
+.js .fx.out{opacity:0;transition-delay:0s;transition-duration:.2s,.6s,.2s}
+.js .fall.out{transform:translateY(520px) rotate(9deg);transition:transform .9s cubic-bezier(.5,0,.8,.4),opacity .3s linear;transition-delay:var(--d,0s),calc(var(--d,0s) + .6s)}
+.mv{transition:transform var(--t,.9s) cubic-bezier(.4,0,.15,1);transition-delay:var(--d,0s)}
+.js .instant *{transition:none!important}
+
+/* Idle life, only in the scene being shown. */
+.loop{animation:none 1s infinite var(--ld,0s);animation-duration:var(--l,2s);animation-play-state:paused;transform-box:fill-box}
+.live .loop{animation-play-state:running}
+.overview .loop{animation:none!important}
+.bob{animation-name:bob;animation-timing-function:ease-in-out}
+.blink{animation-name:blink;transform-origin:center}
+.wave{animation-name:wave;transform-origin:left bottom;animation-timing-function:ease-in-out}
+.flicker{animation-name:flicker;transform-origin:center bottom;animation-timing-function:ease-in-out}
+.glow{animation-name:glow;transform-origin:center;animation-timing-function:ease-in-out}
+.rain{animation-name:rain;animation-timing-function:linear}
+.pulse{animation-name:pulse;transform-origin:center;animation-timing-function:ease-out}
+.orbit{animation-name:spin;animation-timing-function:linear;transform-box:view-box;transform-origin:0 0}
+.twinkle{animation-name:twinkle;animation-timing-function:ease-in-out}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes blink{0%,93%,100%{transform:none}96%{transform:scaleY(.08)}}
+@keyframes wave{50%{transform:rotate(-24deg)}}
+@keyframes flicker{25%{transform:scale(.94,1.05) skewX(3deg)}60%{transform:scale(1.05,.95) skewX(-3deg)}}
+@keyframes glow{50%{transform:scale(1.07)}}
+@keyframes rain{from{transform:translate(60px,-240px)}to{transform:translate(-60px,240px)}}
+@keyframes pulse{0%{transform:scale(1);opacity:1}100%{transform:scale(1.9);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes twinkle{50%{opacity:.25}}
+
+/* Controls: out of the way until the pointer moves, always there on touch. */
+.hud{position:fixed;right:14px;bottom:14px;z-index:5;display:flex;align-items:center;gap:2px;padding:4px;border-radius:14px;background:var(--night);color:var(--onnight);opacity:0;transition:opacity .25s}
+.awake .hud,.hud:focus-within,.overview .hud{opacity:1}
+.hud button,.hud a{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:inherit;cursor:pointer}
+.hud button:hover,.hud a:hover,.hud [aria-pressed=true]{background:var(--night2)}
+.hud svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hud output{font-size:15px;min-width:62px;text-align:center;font-variant-numeric:tabular-nums}
+.bar{position:fixed;left:0;bottom:0;height:5px;width:100%;background:var(--a);transform-origin:left;transition:transform .4s cubic-bezier(.16,1,.3,1);z-index:4}
+.overview .bar{display:none}
+:focus-visible{outline:4px solid var(--b);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.overview main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px;padding:22px 22px 90px}
+.overview .scene{aspect-ratio:16/9;border-radius:10px;cursor:pointer;box-shadow:0 0 0 2px var(--line)}
+.overview .scene.here{box-shadow:0 0 0 5px var(--a)}
+.overview .say{display:none}
+
+/* Upright phone: the picture on top, the words under it, controls in reach of a thumb. */
+@media (max-aspect-ratio:1/1){
+  .js:not(.overview) .scene>svg{flex:none;height:auto;margin-top:max(5vh,20px)}
+  .js:not(.overview) .say{display:block;border:0;padding:max(6vh,44px) 24px 110px;overflow:auto;flex:1;min-height:0}
+  .hud{left:14px;justify-content:space-between}
+  .hud output{min-width:48px}
+  .hud [data-act=full],.hud [data-act=notes]{display:none}
+}
+@media (max-aspect-ratio:1/1),(hover:none){.hud{opacity:1}}
+@media (hover:none) and (min-aspect-ratio:1/1){html:not(.awake) .hud{opacity:0;pointer-events:none}}
+@media (prefers-reduced-motion:reduce){
+  .js *{transition-duration:.01s!important;transition-delay:0s!important}
+  .loop{animation:none!important}
+}
+@media print{
+  @page{size:16in 9in;margin:0}
+  .hud,.bar,.say{display:none!important}
+  html.js:not(.overview) body{height:auto;overflow:visible}
+  html.js:not(.overview) .scene{display:block;position:relative;break-after:page}
+}

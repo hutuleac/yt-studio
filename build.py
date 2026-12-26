@@ -1012,6 +1012,8 @@ body{--mix:0%}
 .top h1{font-size:clamp(40px,6.2vw,96px)}
 .top img{display:block; width:clamp(48px,5vw,76px); height:auto; margin-bottom:24px}
 .top p{margin:0; font-size:1.08em; line-height:1.5; max-width:34em}
+.also{grid-row:1; grid-column:1/-1; justify-self:end; display:inline-flex; align-items:center; min-height:48px; padding:0 22px; border-radius:10px; background:var(--on); color:var(--g); font:600 18px/1.2 var(--display); text-decoration:none}
+.also:hover{text-decoration:underline; text-underline-offset:.2em}
 .wall{list-style:none; margin:0; padding:0 clamp(16px,2.6vw,44px) 80px; display:grid; gap:14px;
   grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
 .wall li{background:var(--g); color:var(--on); border-radius:14px; overflow:hidden; display:flex; flex-direction:column}
@@ -1052,7 +1054,8 @@ def build_index(all_lessons):
         + '<body style="--g:#F4573B;--on:#1D0D08">\n<header class="top">'
         '<h1><img src="assets/favicon.svg" alt="">Ideas worth more than 60 seconds</h1>'
         "<p>Short-form video, taken apart and put back together as something you can actually learn"
-        " from. Read a lesson end to end, or open it as a deck and present it.</p></header>\n"
+        " from. Read a lesson end to end, or open it as a deck and present it.</p>"
+        '<a class="also" href="presentations/index.html">Watch the animated presentations</a></header>\n'
         f'<main><ul class="wall">{"".join(cards)}</ul></main>\n</body>\n</html>\n'
     )
     (ROOT / "index.html").write_text(doc, encoding="utf-8")

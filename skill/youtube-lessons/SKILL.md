@@ -4,7 +4,7 @@ version: 1.0.0
 metadata:
   author: Peter <peter@example.com>
 description: |
-  Turn short-form videos (YouTube Shorts, Reels, TikToks, clips) into teaching material - one concept note per short, compiled into scrollable HTML lessons with inline SVG diagrams. Notes accumulate across channels and recompile into bigger lessons over time. Use when the user gives short video URLs and wants to learn from them, teach them, or build a lesson. Triggers on: youtube shorts link, "make a lesson", "teach me this", "extract the concepts", "turn these shorts into", "build a presentation from these videos".
+  Turn short-form videos (YouTube Shorts, Reels, TikToks, clips) into teaching material - one concept note per short, compiled into scrollable HTML lessons with inline SVG diagrams. Notes accumulate across channels and recompile into bigger lessons over time. Use when the user gives short video URLs and wants to learn from them, teach them, or build a lesson. Triggers on: youtube shorts link, "make a lesson", "teach me this", "extract the concepts", "turn these shorts into". For an animated presentation from any source, use scene-deck.
 ---
 
 # YouTube Lessons

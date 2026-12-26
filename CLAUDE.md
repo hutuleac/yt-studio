@@ -61,6 +61,18 @@ lesson instead. Only a prerequisite no lesson covers fails the build. Don't pull
 prerequisites into a lesson to satisfy the heading: that is how two lessons end up making the
 same argument out of the same notes.
 
+## Presentations (separate from lessons)
+Animated decks from any source live in `presentations/`, made with the **scene-deck** skill (`skill/scene-deck/`,
+linked from `~/.claude/skills/`). The owner approved this second renderer on 26 Dec 2026 for non-lesson decks only;
+lessons still go through the root `build.py` alone, and the two never share styles or scenes.
+
+- Build: `python3 skill/scene-deck/build.py presentations/decks/<id>.py`, or `--all presentations` after an engine
+  change. Test: `python3 skill/scene-deck/test_deck.py`. Browser check: `skill/scene-deck/check.js`.
+- A CSS transform replaces an SVG `transform` attribute, so anything animated needs its own wrapper `<g>`
+  (`fx`/`mv` outside, `at` inside). Symptom: a drawing jumps to the top left corner when its scene opens.
+- The look of a scene is a pure function of its beat (`set()` in `stage.js`). Never animate by hand outside it, or
+  overview, stepping back and printing show the wrong state.
+
 ## Gotchas
 - **`sys.dont_write_bytecode = True` in build.py is load-bearing.** Notes and lessons are data
   files loaded by path; a stale `.pyc` silently serves the previous version when an edit keeps the
