@@ -13,7 +13,7 @@ Extract the durable idea out of a short video and file it as a **note**. Compile
 **lessons**. Both live in the YT-Lessons repo (`~/Projects/YT-Lessons`, remote
 `hutuleac/YT-Lessons`), which renders static HTML with no build step and no dependencies.
 
-**This is not the brief pipeline.** `yt-stocks-brain` handles long-form video and produces
+**This is not the brief pipeline.** `undertone` handles long-form video and produces
 a research brief for recall — conviction, tickers, source risk. This handles short-form and
 produces a lesson for comprehension — mechanism, diagrams, prerequisites. Don't mix them: never
 put conviction/badge/ticker vocabulary in a note, and never force a 300-word short through the
