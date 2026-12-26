@@ -78,18 +78,18 @@ that line.
 
 `presentations/` is a second, separate kind of output: animated decks made from any source (a video, a web page, a
 document, pictures), one idea per scene. They have their own index, linked from the top of the lessons index, and
-their own engine in `skill/scene-deck/`. Deck sources are `presentations/decks/<id>.py`.
+their own engine in `skill/yt-show/`. Deck sources are `presentations/decks/<id>.py`.
 
 ```bash
-python3 skill/scene-deck/build.py presentations/decks/<id>.py
+python3 skill/yt-show/build.py presentations/decks/<id>.py
 ```
 
 ## The skill
 
-`skill/youtube-lessons/` is the Claude Code skill that turns a video link into notes and a lesson:
+`skill/yt-lesson/` is the Claude Code skill that turns a video link into notes and a lesson:
 ingesting transcripts, writing notes, drawing diagrams and covers, and checking the result. To install
 it, link it into your skills folder from the repo root, so a pull also updates the skill:
 
 ```bash
-ln -s "$PWD/skill/youtube-lessons" ~/.claude/skills/youtube-lessons
+ln -s "$PWD/skill/yt-lesson" ~/.claude/skills/yt-lesson
 ```

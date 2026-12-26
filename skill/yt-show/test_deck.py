@@ -1,4 +1,4 @@
-"""python3 skill/scene-deck/test_deck.py   Contrast of every theme, and the beat logic scenes depend on."""
+"""python3 skill/yt-show/test_deck.py   Contrast of every theme, and the beat logic scenes depend on."""
 import sys
 
 sys.dont_write_bytecode = True

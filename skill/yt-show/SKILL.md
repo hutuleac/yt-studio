@@ -1,6 +1,6 @@
 ---
-name: scene-deck
-description: Turn any source (documents, PDFs, web links, pictures, YouTube videos, notes, data) into an animated HTML presentation in which every scene acts out one idea - counting charts, before/after comparisons, processes, visual metaphors and a small robot character. One self-contained file with presenter controls, dark mode, notes and autoplay. Use when the user asks for an animated presentation, a visual or explainer deck, "scene deck", "a presentation like the video", "fă o prezentare din", "make a presentation from this doc/link/picture", or wants to add to presentations/. Not for lessons built from short-form video (youtube-lessons), research briefs (undertone), rendered video files (hyperframes) or .pptx.
+name: yt-show
+description: Turn any source (documents, PDFs, web links, pictures, YouTube videos, notes, data) into an animated HTML presentation in which every scene acts out one idea - counting charts, before/after comparisons, processes, visual metaphors and a small robot character. One self-contained file with presenter controls, dark mode, notes and autoplay. Use when the user asks for an animated presentation, a visual or explainer deck, "scene deck", "a presentation like the video", "fă o prezentare din", "make a presentation from this doc/link/picture", or wants to add to presentations/. Not for lessons built from short-form video (yt-lesson), research briefs (undertone), rendered video files (hyperframes) or .pptx.
 ---
 
 # Scene deck

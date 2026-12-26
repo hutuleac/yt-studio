@@ -1,4 +1,4 @@
-// Fit check. Open a built deck, run: () => import('/skill/scene-deck/check.js').then(m => m.default())
+// Fit check. Open a built deck, run: () => import('/skill/yt-show/check.js').then(m => m.default())
 // In another project, copy this file next to the served folder and import it from there.
 // Walks every scene and beat; reports text outside the stage, text over other text, and text too wide for its box.
 export default async function () {
