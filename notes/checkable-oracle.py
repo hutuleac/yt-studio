@@ -60,6 +60,7 @@ NOTE = {
 
         "A stricter kind of check is a proof. Cherny says formal methods and type systems can state that something must always, or must never, happen and verify it deterministically, and that Claude is good at writing those proofs (Lean, for one) where Cherny is not. Cherny also expects this scaffolding to stop being needed once models write code well enough, with no date for that.",
         "A reference can stand in as the target. Peter Yang shows Claude an image or video and has it loop until the result matches, as for an app's animated intro. The model is then judging likeness itself, which is weaker than a pass or fail test, so look at the result.",
+        "Lauren Tan's team on Grok Bot already uses such proofs in production work. TLA+ models the main user flows, such as notifications across several devices, and Lean checks algorithms, such as the team's own list virtualization, for flicker and jitter. It has found quite a few bugs. Tan still calls it an experiment and *not a silver bullet*: one more layer, not a replacement for running the app.",
     ],
 
     "numbers": [
@@ -139,5 +140,6 @@ NOTE = {
             "duration": "11:27",
         },
         {'url': 'https://www.youtube.com/watch?v=qH1I5qr3PD4', 'channel': 'Peter Yang', 'title': 'Learn 95% of Claude Code in 30 Minutes (Updated for Opus 5.6)', 'duration': '29:50'},
+        {'url': 'https://www.youtube.com/watch?v=O_zcc6Xl12g', 'channel': 'AI Engineer', 'title': 'All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI', 'duration': '17:31'},
     ],
 }

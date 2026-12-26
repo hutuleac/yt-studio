@@ -36,7 +36,7 @@ NOTE = {
         "This only pays off if the door is real, not decorative — a wrapper that just forwards"
         " every call unchanged adds a hop without removing any of the underlying ones. The"
         " companion move for finding out which of those many small functions are still pulling"
-        " their weight is the [[deletion-test]].",
+        " their weight has its own note: [[deletion-test]].",
     ],
 
     "numbers": [

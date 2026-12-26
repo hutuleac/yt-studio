@@ -190,7 +190,19 @@ def margins():
             rect(0, 0, 120, 120, "a"), rect(680, 680, 120, 120, "b")]
 
 
+def trellis():
+    """Growth held by a rigid frame, and one weed outside it."""
+    leaf = lambda x, y, f, s=1: path(f"M{x} {y} C{x + s * 20} {y - 110} {x + s * 120} {y - 130} {x + s * 150} {y - 120}"
+                                     f" C{x + s * 150} {y - 40} {x + s * 90} {y + 10} {x} {y} Z", f)
+    return [rect(0, 670, 800, 130, "c"), *[rect(x, 60, 26, 620, "b") for x in (130, 330, 530)],
+            *[rect(80, y, 526, 26, "b") for y in (150, 340, 530)],
+            line("M343 680 V110", "a", 20), leaf(343, 620, "a"), leaf(343, 500, "a", -1), leaf(343, 390, "a"),
+            leaf(343, 270, "a", -1), circ(343, 100, 62, "a"), circ(343, 100, 24, "b"),
+            line("M700 680 C700 620 740 600 720 540", "c", 16), circ(716, 520, 34, "c")]
+
+
 COVERS = {
+    "codebase-you-can-trust": ("leaf", trellis),
     "around-the-draft": ("plum", margins),
     "claude-code-projects": ("marigold", relay),
     "agent-evals": ("cobalt", traces),

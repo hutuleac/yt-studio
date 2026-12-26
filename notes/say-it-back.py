@@ -28,7 +28,7 @@ NOTE = {
         " example: you can describe a movement that starts fast and goes slow, or you can say"
         " *exponential easing*. Palmer's way of learning such terms is by talking with the agent.",
 
-        "This is not the [[grooming-skill]]. That one interviews you to collect what you left out. This"
+        "A related skill does a different job: [[grooming-skill]]. That one interviews you to collect what you left out. This"
         " one checks what you did say. The video adds a useful extension: ask for the top three"
         " assumptions too, which brings some of the missing part into view.",
     ],

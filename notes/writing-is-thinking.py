@@ -25,8 +25,9 @@ NOTE = {
 
         "The video draws the longer consequence. If you stop doing this, your taste weakens, and taste is"
         " what the other habits run on. You need it to set an ambitious target, and to tell whether a"
-        " [[rival-judge]] found a real flaw or made one up. That is an argument, not a measured result,"
-        " but it matches what Lakhani reports about people who hand everything over ([[work-modes]]).",
+        " rival model found a real flaw or made one up ([[rival-judge]]). That is an argument, not a"
+        " measured result, but it matches what Lakhani reports about people who hand everything over"
+        " ([[work-modes]]).",
 
         "The line is not no AI near the text. Research, repetitive work and stress-testing can all be"
         " handed over. What stays with you is the argument and the final call.",

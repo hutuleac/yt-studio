@@ -19,7 +19,8 @@ NOTE = {'id': 'property-tests',
                "and the app didn't even show it.",
                "You don't have to know all the rules in advance. Yang also suggests handing "
                'Claude the core flows, asking it to propose property and end-to-end tests, and '
-               'reviewing which to keep.'],
+               'reviewing which to keep.',
+               "Interfaces can be tested this way too. Lauren Tan's team recently started using Bombadil, an open-source tool from Antithesis that explores a web interface with sequences of actions and reports any broken rule. Per Tan, it has already caught a few UI bugs."],
  'numbers': [],
  'analogy': None,
  'practice': ['Name the rules that would be damaging if broken: balances, permissions, totals.',
@@ -44,4 +45,6 @@ NOTE = {'id': 'property-tests',
  'source': {'url': 'https://www.youtube.com/watch?v=qH1I5qr3PD4',
             'channel': 'Peter Yang',
             'title': 'Learn 95% of Claude Code in 30 Minutes (Updated for Opus 5.6)',
-            'duration': '29:50'}}
+            'duration': '29:50'},
+ 'also': [{'url': 'https://www.youtube.com/watch?v=O_zcc6Xl12g', 'channel': 'AI Engineer', 'title': 'All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI', 'duration': '17:31'},
+          {'url': 'https://github.com/antithesishq/bombadil', 'channel': 'Antithesis', 'title': 'Bombadil: property-based testing for web and terminal UIs', 'duration': 'article'}]}

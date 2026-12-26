@@ -34,8 +34,8 @@ NOTE = {
 
         "A rival is a different set of blind spots, not a correct one. It can invent convincing"
         " objections, so it proposes and you rule. For a judge you run many times, test it against your"
-        " own labels first: that is the [[calibrated-judge]]. To change how one assistant answers you,"
-        " use the [[adversarial-assistant]].",
+        " own labels first ([[calibrated-judge]]). To change how one assistant answers you, change its"
+        " default instead ([[adversarial-assistant]]).",
 
         "Checking takes a real share of the budget. In the keynote, Tan cites a tweet from an engineer"
         " named Cindy, who puts 70% of daily tokens into verification, and says most of Tan's own usage"

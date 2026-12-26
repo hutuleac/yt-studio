@@ -34,6 +34,7 @@ NOTE = {
         " difficulty is that the codebase is hard to explore, hard to change, hard to work in."
         " Which makes the valuable skill building a good agent experience: code that is easy to"
         " explore, tests at good seams, clean module and interface design.",
+        'Lauren Tan adds a second route to the same result: agents copy what they find, so a workaround left in the code spreads as if it were the house style ([[patterns-spread]]).',
     ],
 
     "numbers": [],
@@ -61,4 +62,7 @@ NOTE = {
         "title": "Do software fundamentals still matter?",
         "duration": "2:12",
     },
+    "also": [
+        {'url': 'https://www.youtube.com/watch?v=O_zcc6Xl12g', 'channel': 'AI Engineer', 'title': 'All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI', 'duration': '17:31'},
+    ],
 }

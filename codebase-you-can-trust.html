@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<title>Fix the garden, not the agent</title>
+<meta name="description" content="When an agent gets something wrong, the lasting fix is in the codebase. Lauren Tan&#x27;s keynote shows how to do that until there is little left to review.">
+<style>
+@font-face{font-family:Bricolage; src:url(assets/fonts/bricolage.woff2) format("woff2");
+  font-weight:400 800; font-stretch:75% 100%; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata.woff2) format("woff2");
+  font-weight:400 700; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata-italic.woff2) format("woff2");
+  font-weight:400 700; font-style:italic; font-display:swap}
+*,*::before,*::after{box-sizing:border-box}
+/* --g --on --a --b --c --onc are the lesson's colourway, set inline on <body> (or on a cover) by
+   art.py. The tokens below are the calm half: paper, ink, and the two fixed diagram meanings.
+   --tint is how the paper picks up the lesson's hue without any page repeating the mix. */
+:root{
+  --paper:#FFFFFF; --mix:1.5%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200;
+  --display:Bricolage,"Avenir Next Condensed","Helvetica Neue",Arial,sans-serif;
+  --serif:Literata,"Iowan Old Style",Georgia,serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --measure:clamp(560px,44vw,820px);
+  --wide:clamp(680px,72vw,1360px);
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+        --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
+}
+/* Explicit override for the deck's D-key toggle: wins over the media query either way
+   because it's set after it and matches on attribute rather than system preference. */
+:root[data-theme="dark"]{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+  --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
+:root[data-theme="light"]{--paper:#FFFFFF; --mix:1.5%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200}
+body{
+  --void:color-mix(in oklab,var(--g) var(--mix),var(--paper));
+  --surface:var(--void);
+  --surface-2:color-mix(in oklab,var(--g) 9%,color-mix(in oklab,var(--ink) 5%,var(--paper)));
+  --line:color-mix(in oklab,var(--ink) 34%,var(--void));
+  margin:0; background:var(--void); color:var(--ink);
+  font-family:var(--serif); font-size:clamp(18px,.55vw + 14px,22px); line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+html{-webkit-text-size-adjust:100%}
+::selection{background:var(--g); color:var(--on)}
+.wrap{max-width:var(--measure); margin:0 auto; padding:0 22px}
+h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-spacing:-.022em;
+  line-height:1; margin:0; text-wrap:balance}
+p{margin:0 0 1.35em}
+a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
+a:focus-visible,button:focus-visible,.plate:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
+  padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
+.art{display:block; width:100%; height:100%}
+
+/* ---- masthead: the cover ---- */
+.cover{background:var(--g); color:var(--on); display:grid; grid-template-columns:1.1fr .9fr; min-height:min(86vh,900px)}
+.cover>div{padding:clamp(28px,5vw,84px); display:flex; flex-direction:column; justify-content:center; gap:26px}
+.cover h1{font-size:clamp(40px,5.2vw,88px)}
+.cover p{margin:0; max-width:38em}
+.cover .standfirst{font-size:1.12em; line-height:1.5}
+.cover .audience{font-size:.88em}
+.home{display:inline-flex; align-items:center; gap:10px; font:700 17px/1 var(--display); text-decoration:none; margin-bottom:auto}
+.home img{display:block; width:30px; height:30px; border-radius:7px}
+.cover .meta{font:600 16px/1.3 var(--display); margin-top:auto}
+
+/* ---- progress rail ---- */
+.rail{position:fixed; left:0; top:0; bottom:0; width:6px; z-index:50}
+.rail i{display:block; width:100%; height:0; background:var(--g)}
+.rail.deep i{background:var(--interference)}
+.rail b{position:absolute; left:16px; font:600 13px/1 var(--display); color:var(--muted);
+  white-space:nowrap; transform:translateY(-50%); opacity:0; transition:opacity .2s}
+.rail.on b{opacity:1}
+@media (max-width:1100px){.rail{display:none}}
+
+/* ---- concept sections ---- */
+section{padding:clamp(64px,10vh,120px) 0 0}
+.bridge{font-size:1.1em; line-height:1.5; color:var(--muted); font-style:italic;
+  max-width:var(--measure); margin:clamp(64px,10vh,120px) auto 0; padding:0 22px}
+.bridge + section{padding-top:30px}
+.chead{margin-bottom:36px}
+.chead h2{font-size:clamp(34px,4.2vw,64px); margin-bottom:20px}
+.oneline{font-size:1.18em; line-height:1.45; margin:0 0 14px}
+.chain{font:500 16px/1.4 var(--display); color:var(--muted); margin:0}
+.chain a{color:var(--ink)}
+
+/* ---- numbers ---- */
+.figs{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:10px;
+  margin:44px auto; padding:0 22px; max-width:var(--wide)}
+.fig{background:var(--surface-2); padding:22px 22px 24px; border-radius:12px}
+.fig:first-child{background:var(--g); color:var(--on)}
+.fig b{display:block; font:800 clamp(30px,2.9vw,46px)/1 var(--display); font-stretch:80%; letter-spacing:-.02em}
+.fig i{display:block; font:700 16px/1.2 var(--display); margin-top:4px; font-style:normal}
+.fig i:empty{display:none}
+.fig span{display:block; font:500 16px/1.4 var(--display); margin-top:12px}
+
+/* ---- diagrams ---- */
+figure{margin:56px auto; max-width:var(--wide); padding:0 22px}
+figcaption{margin-bottom:20px; max-width:46em}
+figcaption b{display:block; font:800 clamp(22px,2vw,30px)/1.1 var(--display); font-stretch:84%; letter-spacing:-.015em; margin-bottom:8px}
+figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--muted)}
+.plate{border-top:3px solid var(--ink); border-bottom:1px solid var(--line); padding:34px 0 30px; overflow-x:auto}
+/* Below ~470px the diagrams would shrink until their labels overflow their own boxes, so they
+   scroll inside the plate instead. SVG text scales with the plate, so the cap is set high. */
+.plate svg{display:block; width:100%; min-width:420px; max-width:940px; margin:0 auto; height:auto; overflow:visible}
+/* A source chart is a citation, not a themed diagram: it keeps its own baked-in background. */
+.plate.photo{padding:0; border:0}
+.plate.photo img{display:block; width:100%; height:auto; border-radius:12px}
+.d-label{font:500 11px var(--display); fill:color-mix(in oklab,var(--ink) 82%,var(--void)); letter-spacing:.01em}
+.d-num{font:700 12px var(--display); fill:var(--sand)}
+.d-node{font:600 12.5px var(--display); fill:var(--ink)}
+.d-fix{font:700 12.5px var(--display); fill:var(--signal)}
+
+/* ---- analogy ---- */
+.analogy{background:var(--c); color:var(--onc); margin:64px 0; padding:clamp(44px,8vh,90px) 22px}
+.analogy>*{max-width:var(--wide); margin:0 auto; display:block}
+.analogy q{quotes:none; font:700 clamp(27px,3.3vw,52px)/1.12 var(--display); font-stretch:86%; letter-spacing:-.018em; text-wrap:balance}
+.analogy p{margin-top:24px; font-size:1em}
+
+/* ---- practice ---- */
+.do{max-width:var(--wide); margin:56px auto 0; padding:0 22px}
+.do>div{background:var(--g); color:var(--on); padding:clamp(26px,3.4vw,52px); border-radius:16px}
+.do h3{font-size:clamp(28px,2.8vw,42px); margin-bottom:24px}
+.do ul{margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr)); gap:0 48px}
+.do li{font:500 18px/1.42 var(--display); padding:16px 0 16px 38px; position:relative;
+  border-top:1px solid color-mix(in oklab,var(--on) 40%,var(--g))}
+.tickbox{position:absolute; left:0; top:17px; width:22px; height:22px}
+
+/* ---- source ---- */
+.src{max-width:var(--wide); margin:20px auto 0; padding:0 22px; display:flex; flex-wrap:wrap; gap:2px 0;
+  font:500 12.5px/1.5 var(--display); color:var(--muted)}
+.src::before{content:"Sources"; font-weight:700; margin-right:8px}
+.src a{color:inherit; text-decoration:none}
+.src a:not(:last-child)::after{content:"·"; margin:0 8px}
+.src a:hover{color:var(--ink); text-decoration:underline}
+
+/* ---- closing ---- */
+.close{background:var(--g); color:var(--on); margin-top:clamp(80px,12vh,140px); display:grid; grid-template-columns:.8fr 1.2fr}
+.close>div{padding:clamp(48px,8vw,120px) clamp(28px,5vw,84px)}
+.close h2{font-size:clamp(36px,4.6vw,76px); margin-bottom:24px}
+.close p{font-size:1.12em; max-width:36em; margin:0 0 30px}
+.close .art{max-height:640px}
+.go{display:inline-flex; align-items:center; gap:9px; font:700 17px/1 var(--display); text-decoration:none;
+  padding:14px 20px; border-radius:999px; border:2px solid currentColor; transition:background .2s,color .2s}
+.go svg{width:15px; height:15px}
+.go-read{background:var(--on); color:var(--g); border-color:var(--on)}
+.go-read:hover{background:transparent; color:var(--on)}
+.go-deck:hover{background:var(--on); color:var(--g)}
+.goes{display:flex; flex-wrap:wrap; gap:10px}
+@media (max-width:820px){
+  .cover,.close{grid-template-columns:1fr; min-height:0}
+  .cover .art{height:74vw; order:-1}
+  .close .art{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important; scroll-behavior:auto!important}}
+</style>
+</head>
+<body style="--g:#0C7350;--on:#FFFFFF;--a:#FFB3D1;--b:#FFCB3F;--c:#04301F;--onc:#DDF7EA">
+<div class="rail" id="rail"><i></i></div>
+<header class="cover"><div><a class="home" href="index.html"><img src="assets/favicon.svg" alt="">Lessons</a>
+<h1>Fix the garden, not the agent</h1><p class="standfirst">When an agent gets something wrong, the lasting fix is in the codebase. Lauren Tan's keynote shows how to do that until there is little left to review.</p>
+<p class="audience"><strong>For you if:</strong> You run coding agents on a real codebase and keep making the same corrections.</p>
+<p class="meta">Agent-ready codebases, 5 concepts</p>
+</div><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="0" y="670" width="800" height="130" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:1"><rect x="130" y="60" width="26" height="620" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:2"><rect x="330" y="60" width="26" height="620" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:3"><rect x="530" y="60" width="26" height="620" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:4"><rect x="80" y="150" width="526" height="26" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:5"><rect x="80" y="340" width="526" height="26" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:6"><rect x="80" y="530" width="526" height="26" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:7"><path d="M343 680 V110" fill="none" stroke="var(--a)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:8"><path d="M343 620 C363 510 463 490 493 500 C493 580 433 630 343 620 Z" fill="var(--a)"/></g><g class="sh" style="--i:9"><path d="M343 500 C323 390 223 370 193 380 C193 460 253 510 343 500 Z" fill="var(--a)"/></g><g class="sh" style="--i:10"><path d="M343 390 C363 280 463 260 493 270 C493 350 433 400 343 390 Z" fill="var(--a)"/></g><g class="sh" style="--i:11"><path d="M343 270 C323 160 223 140 193 150 C193 230 253 280 343 270 Z" fill="var(--a)"/></g><g class="sh" style="--i:12"><circle cx="343" cy="100" r="62" fill="var(--a)"/></g><g class="sh" style="--i:13"><circle cx="343" cy="100" r="24" fill="var(--b)"/></g><g class="sh" style="--i:14"><path d="M700 680 C700 620 740 600 720 540" fill="none" stroke="var(--c)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:15"><circle cx="716" cy="520" r="34" fill="var(--c)"/></g></svg></header>
+<main>
+<section id="patterns-spread">
+<div class="wrap"><div class="chead">
+<h2>Agents copy the garden</h2>
+<p class="oneline">An agent treats whatever is already in the codebase as the house style, so one workaround left in place becomes many.</p>
+<p class="chain">Concept 1 of 5. Stands on its own.</p>
+</div></div>
+<div class="wrap">
+<p>Agents produce output from their input, and the code they read is one of the biggest inputs they get. An agent has no way to know that a pattern was a rushed fix someone regretted. It sees code that exists, and takes it for how things are done here. Workarounds, deprecated calls and old debt all get copied on equal terms with the good parts.</p>
+<p>Speed is what turns this from an annoyance into a problem. Lauren Tan remembers coming in to three pull requests to review in 2024, and puts today's number at more like 300. With code arriving as a near-continuous stream, a bad pattern multiplies before anyone notices it.</p>
+<p>Tan's example comes from Cursor. Agents kept reaching for timers such as <code>setTimeout</code> and <code>requestAnimationFrame</code> as quick fixes. The real cause sat deeper: VS Code's imperative style clashed with React's declarative one, and the timers papered over the gap. They spread everywhere, and creating and destroying so many of them made the app lag.</p>
+<p>This is a different failure from the one in <a class="ref" href="lead-developer.html#codebase-as-environment">The code is the agent's environment</a>. There the agent repeats a mistake because it remembers nothing. Here it repeats one because it read your code carefully. The upside works the same way: in a clean codebase, what gets copied is the good part.</p>
+</div>
+<div class="figs">
+<div class="fig"><b>3 → 300</b><i>pull requests</i><span>to review, 2024 against now, as Tan tells it</span></div>
+</div>
+<figure><figcaption><b>One workaround, three rounds of agents</b><span>Each agent reads the code before it and copies what it finds. Illustrative, not measured.</span></figcaption><div class="plate"><svg viewBox="0 0 520 220" role="img"
+  aria-label="Three grids of nine files side by side. In the first, one file holds a workaround. In the second, three files do. In the third, seven of nine do.">
+  <rect x="0" y="26" width="40" height="40" rx="4" fill="var(--surface-2)" fill-opacity="1" stroke="var(--line)"/>
+  <rect x="48" y="26" width="40" height="40" rx="4" fill="var(--surface-2)" fill-opacity="1" stroke="var(--line)"/>
+  <rect x="96" y="26" width="40" height="40" rx="4" fill="var(--surface-2)" fill-opacity="1" stroke="var(--line)"/>
+  <rect x="0" y="74" width="40" height="40" rx="4" fill="var(--surface-2)" fill-opacity="1" stroke="var(--line)"/>
+  <rect x="48" y="74" width="40" height="40" rx="4" fill="var(--interference)" fill-opacity="0.55" stroke="var(--interference)"/>
+  <rect x="96" y="74" width="40" height="40" rx="4" fill="var(--surface-2)" fill-opacity="1" stroke="var(--line)"/>
+  <rect x="0" y="122" width="40" height="40" rx="4" fill="var(--surface-2)" fill-opacity="1" stroke="var(--line)"/>
+  <rect x="48" y="122" width="40" height="40" rx="4" fill="var(--surface-2)" fill-opacity="1" stroke="var(--line)"/>
+  <rect x="96" y="122" width="40" height="40" rx="4" fill="var(--surface-2)" fill-opacity="1" stroke="var(--line)"/>
+  <text x="68" y="16" class="d-label" text-anchor="middle">first shortcut</text>
+  <path d="M146 94 H180" stroke="var(--muted)" stroke-width="2" fill="none"/>
+  <rect x="190" y="26" width="40" height="40" rx="4" fill="var(--surface-2)" fill-opacity="1" stroke="var(--line)"/>
+  <rect x="238" y="26" width="40" height="40" rx="4" fill="var(--interference)" fill-opacity="0.55" stroke="var(--interference)"/>
+  <rect x="286" y="26" width="40" height="40" rx="4" fill="var(--surface-2)" fill-opacity="1" stroke="var(--line)"/>
+  <rect x="190" y="74" width="40" height="40" rx="4" fill="var(--surface-2)" fill-opacity="1" stroke="var(--line)"/>
+  <rect x="238" y="74" width="40" height="40" rx="4" fill="var(--interference)" fill-opacity="0.55" stroke="var(--interference)"/>
+  <rect x="286" y="74" width="40" height="40" rx="4" fill="var(--interference)" fill-opacity="0.55" stroke="var(--interference)"/>
+  <rect x="190" y="122" width="40" height="40" rx="4" fill="var(--surface-2)" fill-opacity="1" stroke="var(--line)"/>
+  <rect x="238" y="122" width="40" height="40" rx="4" fill="var(--surface-2)" fill-opacity="1" stroke="var(--line)"/>
+  <rect x="286" y="122" width="40" height="40" rx="4" fill="var(--surface-2)" fill-opacity="1" stroke="var(--line)"/>
+  <text x="258" y="16" class="d-label" text-anchor="middle">next agents</text>
+  <path d="M336 94 H370" stroke="var(--muted)" stroke-width="2" fill="none"/>
+  <rect x="380" y="26" width="40" height="40" rx="4" fill="var(--interference)" fill-opacity="0.55" stroke="var(--interference)"/>
+  <rect x="428" y="26" width="40" height="40" rx="4" fill="var(--interference)" fill-opacity="0.55" stroke="var(--interference)"/>
+  <rect x="476" y="26" width="40" height="40" rx="4" fill="var(--surface-2)" fill-opacity="1" stroke="var(--line)"/>
+  <rect x="380" y="74" width="40" height="40" rx="4" fill="var(--interference)" fill-opacity="0.55" stroke="var(--interference)"/>
+  <rect x="428" y="74" width="40" height="40" rx="4" fill="var(--interference)" fill-opacity="0.55" stroke="var(--interference)"/>
+  <rect x="476" y="74" width="40" height="40" rx="4" fill="var(--interference)" fill-opacity="0.55" stroke="var(--interference)"/>
+  <rect x="380" y="122" width="40" height="40" rx="4" fill="var(--surface-2)" fill-opacity="1" stroke="var(--line)"/>
+  <rect x="428" y="122" width="40" height="40" rx="4" fill="var(--interference)" fill-opacity="0.55" stroke="var(--interference)"/>
+  <rect x="476" y="122" width="40" height="40" rx="4" fill="var(--interference)" fill-opacity="0.55" stroke="var(--interference)"/>
+  <text x="448" y="16" class="d-label" text-anchor="middle">a while later</text>
+  <rect x="0" y="190" width="16" height="16" rx="3" fill="var(--interference)" fill-opacity="0.55" stroke="var(--interference)"/>
+  <text x="24" y="203" class="d-label">file with the workaround</text>
+</svg></div></figure>
+<div class="analogy"><q>It's like you have some weeds or pests growing in your garden, and then they spread everywhere before you know it.</q><p>The gardener does not place every leaf. The job is the frame things grow on, and pulling weeds early.</p></div>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Find one workaround that agents keep repeating.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Add a rule that blocks new copies of it.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Then remove the copies that already exist.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Ask what the workaround was hiding, and fix that.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Delete deprecated code instead of marking it deprecated.</li>
+</ul></div></div>
+<div class="src"><a href="https://www.youtube.com/watch?v=O_zcc6Xl12g" target="_blank" rel="noopener">AI Engineer &middot; All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI &middot; 17:31 &#8599;</a></div>
+</section>
+<p class="bridge">Blocking a weed takes a rule. The next question is where that rule should live.</p>
+<section id="trust-pyramid">
+<div class="wrap"><div class="chead">
+<h2>The upside-down trust pyramid</h2>
+<p class="oneline">Put each correction in the most automatic layer that can hold it: code design first, then static checks and tests, then verification, and written rules last.</p>
+<p class="chain">Concept 2 of 5. Stands on its own.</p>
+</div></div>
+<div class="wrap">
+<p>Lauren Tan draws the agent's environment as a pyramid standing on its point. The two wide layers at the top are deterministic: first the code itself (API design, architecture, refactoring), then lint rules, types, compilers and tests. Verification comes next. The narrow tip is prose: rules, skills and <code>AGENTS.md</code>, kept for things that need judgment.</p>
+<p>The order follows cost. A check in code gives the same answer every time and runs without anyone reading it. In an interview with Matt Palmer, Tan calls prose and human review the most expensive parts of an agent loop, so the aim is to keep moving each problem upwards. The lower a rule sits, the more often you pay for it.</p>
+<p>Two examples show the top layers at work. Tan's team found that anything that requires nuance to use well often leads to slop, and React's <code>useEffect</code> is the classic case. It has good uses, but agents misuse it, so it is banned in product code and allowed only in some places inside the APIs of Dune, the team's own framework. The other is folder structure. Agents kept importing main-thread code into the renderer, which made the interface stutter. Now two top-level folders are named for the two sides, and imports between them are forbidden by lint rules and a dependency check.</p>
+<p>Neither rule is clever. Tan's point is what each one removes: one less thing to look for in review, for good. Why a written rule fades is its own note: <a class="ref" href="agent-native-engineering.html#deterministic-gauntlet">The deterministic gauntlet</a>. This is the map for where to put it instead.</p>
+</div>
+<figure><figcaption><b>Where a correction should live</b><span>Start at the top and move down only when a layer can't hold the rule. Widths show priority, not measured effort.</span></figcaption><div class="plate"><svg viewBox="0 0 520 250" role="img"
+  aria-label="An upside-down pyramid of four layers. Widest at the top: code design. Then lint, types and tests. Then verification. The narrow tip at the bottom: prose rules. The top is labelled checked by code, the bottom read by a model.">
+  <path d="M10 14 H510 L462 66 H58 Z" fill="var(--signal)" fill-opacity="0.34" stroke="var(--signal)"/>
+  <path d="M63 72 H457 L409 124 H111 Z" fill="var(--signal)" fill-opacity="0.22" stroke="var(--signal)"/>
+  <path d="M116 130 H404 L356 182 H164 Z" fill="var(--signal)" fill-opacity="0.11" stroke="var(--signal)"/>
+  <path d="M169 188 H351 L303 240 H217 Z" fill="var(--interference)" fill-opacity="0.2" stroke="var(--interference)"/>
+  <text x="260" y="45" class="d-node" text-anchor="middle">code design: make it impossible</text>
+  <text x="260" y="103" class="d-node" text-anchor="middle">lint, types, tests: make it fail</text>
+  <text x="260" y="161" class="d-node" text-anchor="middle">verification: run it</text>
+  <text x="260" y="217" class="d-node" text-anchor="middle">prose: ask</text>
+  <text x="0" y="236" class="d-label">every rule here gets reread</text>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>When you correct the agent, ask: which layer could hold this?</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Try the top first. Can the API make the mistake impossible?</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>If not, write a lint rule, a type or a test.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>If a feature takes nuance to use well, ban it and allow named exceptions.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Name folders for their boundary, and block imports across it.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Write prose only for what still needs judgment.</li>
+</ul></div></div>
+<div class="src"><a href="https://www.youtube.com/watch?v=O_zcc6Xl12g" target="_blank" rel="noopener">AI Engineer &middot; All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI &middot; 17:31 &#8599;</a><a href="https://www.youtube.com/watch?v=7_kbBlaCQ9k" target="_blank" rel="noopener">Matt Palmer &middot; Software factories, the future of engineering, and mindset with Lauren Tan &middot; 1:32:41 &#8599;</a></div>
+</section>
+<p class="bridge">Prose sits at the bottom of the pyramid for a second reason: agents write in it too.</p>
+<section id="comments-as-excuses">
+<div class="wrap"><div class="chead">
+<h2>Comments as an escape hatch</h2>
+<p class="oneline">Give an agent a place to write prose and it will use it to justify the shortcut, so replace the comment with an error that asks for the real fix.</p>
+<p class="chain">Concept 3 of 5. Stands on its own.</p>
+</div></div>
+<div class="wrap">
+<p>Lauren Tan found agents using comments, docs, rules and skills as a place to write down why they did not do the right thing. The timers that slowed Cursor down came with comments explaining why each quick fix was justified. The right fix was hard, and the comment was a way out.</p>
+<p>The opposite failure uses the same channel. An agent over-reacts to one small correction, writes it down, and from then on it is treated as a rule that can never be broken.</p>
+<p>So the Grok Bot team banned 99% of comments. Tan gives three reasons: they go stale, people rarely read them, and they hand the agent an excuse. The worst part is a fourth: they can't be enforced. A note telling the next agent not to do something is never something you can trust. (<a class="ref" href="context-engineering.html#docs-drift">Docs as a second source of truth</a> covers the staleness.)</p>
+<p>What replaces them is a lint rule with a helpful message, one that tells the agent to fix the root cause rather than patch around it. Same sentence, better place. It appears at the moment of the mistake, and the work can't go through until it is dealt with. In the Pocock livestream the same idea is put as the agent bumping into the rules at the right moment, instead of having to remember them.</p>
+</div>
+<div class="figs">
+<div class="fig"><b>99%</b><i></i><span>of code comments banned on the Grok Bot team</span></div>
+</div>
+<figure><figcaption><b>The same advice in two places</b><span>A comment can be read and ignored. A failing check has to be dealt with.</span></figcaption><div class="plate"><svg viewBox="0 0 520 210" role="img"
+  aria-label="Two rows. As a comment: shortcut, then a comment that justifies it, then it is merged and copied. As a lint error: shortcut, then an error saying fix the root cause, then the real fix is merged, with a loop back until it passes.">
+  <text x="0" y="16" class="d-label">AS A COMMENT</text>
+  <rect x="0" y="28" width="120" height="44" rx="5" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="60" y="55" class="d-node" text-anchor="middle">shortcut</text>
+  <path d="M124 50 H146" stroke="var(--muted)" stroke-width="2" fill="none"/>
+  <rect x="150" y="28" width="190" height="44" rx="5" fill="var(--interference)" fill-opacity="0.18" stroke="var(--interference)"/>
+  <text x="245" y="55" class="d-node" text-anchor="middle">note: why it's fine</text>
+  <path d="M344 50 H366" stroke="var(--muted)" stroke-width="2" fill="none"/>
+  <rect x="370" y="28" width="148" height="44" rx="5" fill="var(--interference)" fill-opacity="0.18" stroke="var(--interference)"/>
+  <text x="444" y="55" class="d-node" text-anchor="middle">merged, copied</text>
+  <text x="0" y="118" class="d-label">AS A LINT ERROR</text>
+  <rect x="0" y="130" width="120" height="44" rx="5" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="60" y="157" class="d-node" text-anchor="middle">shortcut</text>
+  <path d="M124 152 H146" stroke="var(--muted)" stroke-width="2" fill="none"/>
+  <rect x="150" y="130" width="190" height="44" rx="5" fill="var(--signal)" fill-opacity="0.18" stroke="var(--signal)"/>
+  <text x="245" y="157" class="d-node" text-anchor="middle">error: fix the cause</text>
+  <path d="M344 152 H366" stroke="var(--muted)" stroke-width="2" fill="none"/>
+  <rect x="370" y="130" width="148" height="44" rx="5" fill="var(--signal)" fill-opacity="0.18" stroke="var(--signal)"/>
+  <text x="444" y="157" class="d-node" text-anchor="middle">real fix merged</text>
+  <path d="M245 178 V194 H60 V180" stroke="var(--signal)" stroke-width="2" fill="none"/>
+  <text x="258" y="198" class="d-label">again until it passes</text>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Search recent agent changes for comments that defend a workaround.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Treat each one as a bug report about the code beneath it.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Write lint messages that name the real fix, not only the ban.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Before banning comments, decide where a real why will live.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Check your rules file for one-off corrections that became laws.</li>
+</ul></div></div>
+<div class="src"><a href="https://www.youtube.com/watch?v=O_zcc6Xl12g" target="_blank" rel="noopener">AI Engineer &middot; All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI &middot; 17:31 &#8599;</a><a href="https://www.youtube.com/watch?v=MN9dGgmLyso" target="_blank" rel="noopener">Matt Pocock &middot; LIVE: Poteto (creator of pstack) on shipping 1,000's of PR's a month at SpaceX &middot; 1:05:36 &#8599;</a></div>
+</section>
+<p class="bridge">Static checks stop the known mistakes. For the rest, the agent has to run the app, and know where to look.</p>
+<section id="feature-map">
+<div class="wrap"><div class="chead">
+<h2>The feature map</h2>
+<p class="oneline">Give the agent a site map of your app as users see it, so it can find and test a feature without guessing what you meant.</p>
+<p class="chain">Concept 4 of 5. Builds on <a href="brief-and-verify.html#checkable-oracle">Give it a way to check its work</a>.</p>
+</div></div>
+<div class="wrap">
+<p>The basic form of verification is letting the agent run the code and use the debugging tools people use, such as the Chrome DevTools protocol. That covers <em>how</em> to look. It leaves open <em>where</em>: an agent told to check the thingy in the left sidebar has to guess.</p>
+<p>Lauren Tan's verification skills include a feature map, described as a kind of site map of every feature in the application from the user's point of view. It gives you and the agent shared vocabulary. A code index can't do this job, because people report problems in terms of what they see, not which file it lives in.</p>
+<p>The second part is a custom command-line tool inside the skill. Without it, an agent works out how to drive the app afresh each time. With it, every run uses the same driver, which costs fewer tokens. And because the driver is code, it can be tested itself.</p>
+<p>It adds up when a release is cut. Tan's team has agents go through the whole new build like a real user, look for bugs, open fixes and merge them automatically. That only works on top of the checks from the rest of this lesson.</p>
+</div>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>List your app's features in the words users would use.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>For each: how to reach it, and what working looks like.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Keep the map in the repo, next to the verification skill.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Wrap the common steps in one small command-line tool.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Update the map in the same change that adds a feature.</li>
+</ul></div></div>
+<div class="src"><a href="https://www.youtube.com/watch?v=O_zcc6Xl12g" target="_blank" rel="noopener">AI Engineer &middot; All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI &middot; 17:31 &#8599;</a></div>
+</section>
+<p class="bridge">With the known mistakes blocked and the app tested, your own review changes shape.</p>
+<section id="review-the-evidence">
+<div class="wrap"><div class="chead">
+<h2>Review the evidence, not every diff</h2>
+<p class="oneline">Once the code checks itself, your review moves to proof that it works, and to samples that show what to fix in the environment.</p>
+<p class="chain">Concept 5 of 5. Builds on <a href="#trust-pyramid">The upside-down trust pyramid</a>.</p>
+</div></div>
+<div class="wrap">
+<p>Lauren Tan says code review on the team has shrunk into looking at verification artifacts: videos, screenshots, diagrams and formal checks. Tan also built a skill that draws the feature as a state chart from the user's point of view, and finds it much easier to review next to the videos. A state chart shows whether the agent understood the intent, which a long diff hides.</p>
+<p>It rests on the earlier steps. If every correction becomes a permanent check, there is less to look for each time, until most changes can merge without a person. <a class="ref" href="lead-developer.html#review-checkpoints">Shift the checkpoint left or right</a> asks when a person should look. This is about <em>what</em> they look at.</p>
+<p>Reading does not stop. In a livestream with Matt Pocock, Tan compares it to running several restaurants: you can't taste every dish, but you never stop tasting. You go in each day, pick samples and look hard. A one-off mistake may need nothing. When several agents take the same shortcut, you change the lint rules, types or skills, not that one agent.</p>
+<p>The results are self-reported, by someone who builds the product. The team merged 11,000 pull requests in a month, and about 0.5% get reverted, a share Tan says has fallen. A revert rate counts what was undone, not every bug. Tan says the app also got faster, without giving figures. And volume is not features: on Latent Space, Tan put new features at perhaps under 20% of those changes, with the rest going to fixes, speed and polish.</p>
+<p>The limit is Tan's own. Where work is very hard to verify by program, it is very hard to reach this point. It also took Tan six months.</p>
+</div>
+<div class="figs">
+<div class="fig"><b>11,000</b><i>pull requests</i><span>merged by the team in one month</span></div>
+<div class="fig"><b>0.5%</b><i></i><span>of them reverted, roughly; not the same as a bug rate</span></div>
+<div class="fig"><b>&lt;20%</b><i></i><span>of them new features, by Tan's estimate</span></div>
+<div class="fig"><b>6</b><i>months</i><span>for Tan to reach this level of trust</span></div>
+</div>
+<figure><figcaption><b>What a sample is for</b><span>The sample decides what changes in the environment, not only whether one change passes.</span></figcaption><div class="plate"><svg viewBox="0 0 520 210" role="img"
+  aria-label="A flow. Many changes lead to a small sample. The sample splits: a one-off mistake leads to move on; the same shortcut several times leads to add a check, which loops back to improve all future changes.">
+  <rect x="0" y="62" width="126" height="46" rx="5" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="63" y="90" class="d-node" text-anchor="middle">all changes</text>
+  <path d="M130 85 H156" stroke="var(--muted)" stroke-width="2" fill="none"/>
+  <rect x="160" y="62" width="110" height="46" rx="5" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="215" y="90" class="d-node" text-anchor="middle">a sample</text>
+  <path d="M274 85 H292 V34 H310" stroke="var(--muted)" stroke-width="2" fill="none"/>
+  <path d="M274 85 H292 V136 H310" stroke="var(--signal)" stroke-width="2" fill="none"/>
+  <text x="314" y="10" class="d-label">one-off mistake</text>
+  <rect x="314" y="18" width="204" height="40" rx="5" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="416" y="43" class="d-node" text-anchor="middle">move on</text>
+  <text x="314" y="106" class="d-label">same shortcut, several agents</text>
+  <rect x="314" y="114" width="204" height="44" rx="5" fill="var(--signal)" fill-opacity="0.2" stroke="var(--signal)"/>
+  <text x="416" y="141" class="d-node" text-anchor="middle">add a check</text>
+  <path d="M416 162 V184 H63 V112" stroke="var(--signal)" stroke-width="2" fill="none"/>
+  <text x="240" y="202" class="d-label" text-anchor="middle">every later change passes through it</text>
+</svg></div></figure>
+<div class="analogy"><q>You cannot be tasting every single dish that comes out of your kitchen, especially if you have multiple restaurants.</q><p>You taste to learn about the kitchen, not to approve the plate.</p></div>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Ask for a video or screenshots with every visible change.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Ask for a state chart when the behaviour has several steps.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Read a few changes closely each day, chosen at random.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Seen the same shortcut twice? Turn it into a check.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Track how often changes get reverted before you loosen review.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Keep full review where a mistake can't be undone.</li>
+</ul></div></div>
+<div class="src"><a href="https://www.youtube.com/watch?v=O_zcc6Xl12g" target="_blank" rel="noopener">AI Engineer &middot; All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI &middot; 17:31 &#8599;</a><a href="https://www.youtube.com/watch?v=MN9dGgmLyso" target="_blank" rel="noopener">Matt Pocock &middot; LIVE: Poteto (creator of pstack) on shipping 1,000's of PR's a month at SpaceX &middot; 1:05:36 &#8599;</a><a href="https://www.youtube.com/watch?v=wyM8cSv85hk" target="_blank" rel="noopener">Latent Space &middot; Why AI Agents Are Turning Into Bots — Lauren Tan &amp; Matt Palmer &middot; 1:02:38 &#8599;</a></div>
+</section>
+<div class="close"><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><rect x="0" y="670" width="800" height="130" rx="0" fill="var(--c)"/></g><g class="sh" style="--i:1"><rect x="130" y="60" width="26" height="620" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:2"><rect x="330" y="60" width="26" height="620" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:3"><rect x="530" y="60" width="26" height="620" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:4"><rect x="80" y="150" width="526" height="26" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:5"><rect x="80" y="340" width="526" height="26" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:6"><rect x="80" y="530" width="526" height="26" rx="0" fill="var(--b)"/></g><g class="sh" style="--i:7"><path d="M343 680 V110" fill="none" stroke="var(--a)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:8"><path d="M343 620 C363 510 463 490 493 500 C493 580 433 630 343 620 Z" fill="var(--a)"/></g><g class="sh" style="--i:9"><path d="M343 500 C323 390 223 370 193 380 C193 460 253 510 343 500 Z" fill="var(--a)"/></g><g class="sh" style="--i:10"><path d="M343 390 C363 280 463 260 493 270 C493 350 433 400 343 390 Z" fill="var(--a)"/></g><g class="sh" style="--i:11"><path d="M343 270 C323 160 223 140 193 150 C193 230 253 280 343 270 Z" fill="var(--a)"/></g><g class="sh" style="--i:12"><circle cx="343" cy="100" r="62" fill="var(--a)"/></g><g class="sh" style="--i:13"><circle cx="343" cy="100" r="24" fill="var(--b)"/></g><g class="sh" style="--i:14"><path d="M700 680 C700 620 740 600 720 540" fill="none" stroke="var(--c)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:15"><circle cx="716" cy="520" r="34" fill="var(--c)"/></g></svg><div><h2>Fix the loop before you automate it</h2><p>If your basic loop produces slop, automating it produces more slop and burns more tokens. Take the last correction you gave an agent and turn it into a check today. Automate when there is little left to correct.</p><div class="goes"><a class="go go-read" href="codebase-you-can-trust-deck.html">Present it <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a><a class="go go-deck" href="index.html">All lessons <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a></div></div></div>
+</main>
+<script>
+(function(){
+  var r=document.getElementById('rail'),f=r.firstElementChild,t=r.lastElementChild;
+  function u(){
+    var h=document.documentElement,
+        m=(h.scrollHeight-h.clientHeight)||1,
+        p=Math.min(1,Math.max(0,(h.scrollTop||document.body.scrollTop)/m));
+    f.style.height=(p*100)+'%';
+    if(t!==f){
+      t.style.top=(4+p*92)+'%';
+      t.textContent=p<0.72?'smart zone':'dumb zone';
+      r.classList.toggle('deep',p>=0.72);
+    }
+    r.classList.toggle('on',p>0.02);
+  }
+  addEventListener('scroll',u,{passive:true}); addEventListener('resize',u); u();
+})();
+</script>
+<script>
+(function(){
+  function u(){
+    Array.prototype.forEach.call(document.querySelectorAll('.plate'),function(p){
+      if(p.scrollWidth>p.clientWidth+1){
+        p.setAttribute('tabindex','0'); p.setAttribute('role','group');
+        p.setAttribute('aria-label','Diagram, scrolls sideways');
+      } else ['tabindex','role','aria-label'].forEach(function(a){ p.removeAttribute(a) });
+    });
+  }
+  addEventListener('resize',u); addEventListener('load',u); u();
+})();
+</script>
+</body>
+</html>

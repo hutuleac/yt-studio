@@ -26,14 +26,14 @@ NOTE = {
         " need not be real. In his runs and the CEO's, the model usually reported it couldn't reach"
         " 10x — and handed back 2x, 3x or 6x on code everyone thought was already tuned.",
 
-        "Speed is the easy case because it can be measured, which pairs naturally with a"
-        " [[checkable-oracle]] or a [[goal-judge]]. For targets with no clear score, he leans on"
+        "Speed is the easy case because it can be measured, so it pairs naturally with"
+        " an automatic check ([[checkable-oracle]], [[goal-judge]]). For targets with no clear score, he leans on"
         " Felix Rieseberg's essay on ambition, which names three more directions beyond speed:"
         " *altitude* (aim at the outcome, not the task in front of you), *depth* (ask what a"
         " field-leading expert would ask — the questions a non-expert never thinks to type) and"
         " *range* (borrow tools and methods from other fields). Per summaries of the essay,"
         " Rieseberg treats speed as the familiar baseline and spends his attention on the other"
-        " three. Depth is the same cure as for the [[average-answer-pull]]: expert questions pull"
+        " three. Depth cures one more problem ([[average-answer-pull]]): expert questions pull"
         " the model off the typical answer.",
 
         "The caveats are his own. Ambitious tasks run long, so they need a mode that keeps the"

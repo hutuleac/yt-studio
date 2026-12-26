@@ -53,7 +53,7 @@ NOTE = {
         "Better Stack's video, citing Anthropic's audit guide, adds two reasons. When every rule"
         " is critical, the label stops meaning anything. And current models follow instructions"
         " so literally that shouting makes them over-apply the rule, not just notice it.",
-        "Lauren Tan's team applies this to code patterns. Tan's rule is that anything that requires nuance to use well often leads to slop. The example is React's `useEffect`: valid in places, often misused, and agents are bad at telling the difference. So it is banned in product code by lint rules, and reviews no longer need to catch it. Grok Bot also bans 99% of code comments, partly because agents used them to justify not doing the right thing.",
+        "Lauren Tan's team applies this to code patterns: anything that requires nuance to use well often leads to slop, so it gets banned by a lint rule ([[trust-pyramid]]). Most code comments went the same way ([[comments-as-excuses]]).",
         "The Gumirov Brothers' video stretches that rule to prompt wording: *keep the writing sharp* means something different to every reader, while *does the opening say what the offer is and who it's for?* has an answer. Its example from outside software is the surgical safety checklist, 19 items tested in eight hospitals. Deaths fell from 1.5% to 0.8% and major complications from 11% to 7%. That was a before-and-after comparison, about people, not models.",
     ],
 

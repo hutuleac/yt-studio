@@ -557,6 +557,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <p>The asymmetry is memory. Humans are better at working in bad codebases than agents are, because a human accumulates a feel for it: what works here, what to avoid, which corner lies. Imperfect, but it compounds, and it keeps them productive in a mess.</p>
 <p>Agents have none of that unless you bolt on a memory system, which is itself unsolved. Pocock's image is the man from Memento: the agent wakes up in the codebase, asks what it remembers, and the answer is nothing. So it makes the same mistake again and again unless you are there with guardrails preventing it.</p>
 <p>Crucially this is not a reasoning problem, so a smarter model does not fix it. The difficulty is that the codebase is hard to explore, hard to change, hard to work in. Which makes the valuable skill building a good agent experience: code that is easy to explore, tests at good seams, clean module and interface design.</p>
+<p>Lauren Tan adds a second route to the same result: agents copy what they find, so a workaround left in the code spreads as if it were the house style (<a class="ref" href="codebase-you-can-trust.html#patterns-spread">Agents copy the garden</a>).</p>
 </div>
 <div class="analogy"><q>They are kind of like the guy from Memento who wakes up in the codebase and goes: okay, I'm awake — what do I remember? Nothing.</q><p>It explains why the fix is environmental rather than a better prompt: you cannot teach something that starts every session from zero, you can only make the place it wakes up in easier to read.</p></div>
 <div class="do"><div><h3>What to do</h3><ul>
@@ -565,7 +566,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Encode the guardrails that stop repeated mistakes — the agent will not remember them.</li>
 <li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Stop reaching for a smarter model when the real obstacle is the environment.</li>
 </ul></div></div>
-<div class="src"><a href="https://www.youtube.com/shorts/eEjBhVI9Qok" target="_blank" rel="noopener">Matt Pocock &middot; Do software fundamentals still matter? &middot; 2:12 &#8599;</a></div>
+<div class="src"><a href="https://www.youtube.com/shorts/eEjBhVI9Qok" target="_blank" rel="noopener">Matt Pocock &middot; Do software fundamentals still matter? &middot; 2:12 &#8599;</a><a href="https://www.youtube.com/watch?v=O_zcc6Xl12g" target="_blank" rel="noopener">AI Engineer &middot; All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI &middot; 17:31 &#8599;</a></div>
 </section>
 <p class="bridge">Which raises the obvious escape route — start fresh. It closes faster than you would think.</p>
 <section id="no-greenfield">
