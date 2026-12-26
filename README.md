@@ -2,9 +2,12 @@
 
 **Live: [hutuleac.github.io/yt-studio](https://hutuleac.github.io/yt-studio/)**
 
-Teaching material built from short-form video. Static HTML, no build step, no dependencies.
+Two kinds of output, both static HTML with no dependencies:
 
-Companion to [YT-Knowledge](https://github.com/hutuleac/YT-Knowledge), which does research briefs
+- **Lessons**, built from short-form video. Made with the `yt-lesson` skill.
+- **Animated presentations**, built from any source. Made with the `yt-show` skill, see [Presentations](#presentations).
+
+Companion to [undertone](https://github.com/hutuleac/undertone), which does research briefs
 from long-form video. Different job: a brief is for recall, a lesson is for comprehension.
 
 ## The two units
@@ -84,12 +87,14 @@ their own engine in `skill/yt-show/`. Deck sources are `presentations/decks/<id>
 python3 skill/yt-show/build.py presentations/decks/<id>.py
 ```
 
-## The skill
+## The skills
 
 `skill/yt-lesson/` is the Claude Code skill that turns a video link into notes and a lesson:
-ingesting transcripts, writing notes, drawing diagrams and covers, and checking the result. To install
-it, link it into your skills folder from the repo root, so a pull also updates the skill:
+ingesting transcripts, writing notes, drawing diagrams and covers, and checking the result.
+`skill/yt-show/` turns any source into an animated presentation. To install them, link both into your
+skills folder from the repo root, so a pull also updates them:
 
 ```bash
 ln -s "$PWD/skill/yt-lesson" ~/.claude/skills/yt-lesson
+ln -s "$PWD/skill/yt-show" ~/.claude/skills/yt-show
 ```

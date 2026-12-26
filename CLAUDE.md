@@ -1,9 +1,9 @@
 # yt-studio — Project Notes
 
-Teaching material built from short-form video (YouTube Shorts and similar). Static HTML, no build
-step, no deps. `README.md` explains the architecture; this file is the agent-facing conventions.
+Lessons built from short-form video (**yt-lesson**), and animated presentations built from any source
+(**yt-show**, see Presentations below). Static HTML, no deps. `README.md` explains the architecture; this file is the agent-facing conventions.
 
-Sibling repo: **YT-Knowledge** (`~/Projects/OpenCode/Youtube`) does research briefs from long-form
+Sibling repo: **undertone** (`~/Projects/undertone`) does research briefs from long-form
 video. Different job — a brief is for recall, a lesson is for comprehension. Don't cross the
 vocabularies: no conviction/badge/ticker language in a note, and never force a 300-word short
 through the brief's theme structure.
@@ -63,11 +63,13 @@ same argument out of the same notes.
 
 ## Presentations (separate from lessons)
 Animated decks from any source live in `presentations/`, made with the **yt-show** skill (`skill/yt-show/`,
-linked from `~/.claude/skills/`). The owner approved this second renderer on 26 Dec 2026 for non-lesson decks only;
-lessons still go through the root `build.py` alone, and the two never share styles or scenes.
+linked from `~/.claude/skills/`). The owner approved this second renderer on 26 Dec 2026. A lesson's own page and deck still come from the root `build.py`
+alone, and the two never share styles or scenes. A presentation may use a lesson as its source.
 
 - Build: `python3 skill/yt-show/build.py presentations/decks/<id>.py`, or `--all presentations` after an engine
   change. Test: `python3 skill/yt-show/test_deck.py`. Browser check: `skill/yt-show/check.js`.
+- Re-check prices, versions and limits at their official source before putting them on screen, even when a lesson
+  states them. The token-timing deck found the prices in its lesson were already out of date.
 - A CSS transform replaces an SVG `transform` attribute, so anything animated needs its own wrapper `<g>`
   (`fx`/`mv` outside, `at` inside). Symptom: a drawing jumps to the top left corner when its scene opens.
 - The look of a scene is a pure function of its beat (`set()` in `stage.js`). Never animate by hand outside it, or
@@ -139,7 +141,7 @@ text sit on calm paper tinted from the same hue, light and dark.
 **Access check:** same way with `/tools/a11y_check.js`: page `<main>`, keyboard reach for scrolling
 diagrams and overview slides, and the overview/theme buttons that only touch screens show.
 
-Verify rendering with the **/browse** skill (never the Chrome MCP tools) — console errors, page
+Verify rendering with the **/browse** skill, or Playwright where it is not installed (never the Chrome MCP tools) — console errors, page
 overflow at 390px, wide-monitor space usage at 1920px+, and both themes.
 
 To screenshot one diagram among several: `nth-of-type` on `<figure>` breaks when they sit in
