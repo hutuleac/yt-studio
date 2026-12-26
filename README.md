@@ -1,6 +1,6 @@
-# YT-Lessons
+# yt-studio
 
-**Live: [hutuleac.github.io/YT-Lessons](https://hutuleac.github.io/YT-Lessons/)**
+**Live: [hutuleac.github.io/yt-studio](https://hutuleac.github.io/yt-studio/)**
 
 Teaching material built from short-form video. Static HTML, no build step, no dependencies.
 

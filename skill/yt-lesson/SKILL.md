@@ -10,8 +10,8 @@ description: |
 # YouTube Lessons
 
 Extract the durable idea out of a short video and file it as a **note**. Compile notes into
-**lessons**. Both live in the YT-Lessons repo (`~/Projects/YT-Lessons`, remote
-`hutuleac/YT-Lessons`), which renders static HTML with no build step and no dependencies.
+**lessons**. Both live in the yt-studio repo (`~/Projects/yt-studio`, remote
+`hutuleac/yt-studio`), which renders static HTML with no build step and no dependencies.
 
 **This is not the brief pipeline.** `undertone` handles long-form video and produces
 a research brief for recall — conviction, tickers, source risk. This handles short-form and

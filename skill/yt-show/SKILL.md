@@ -8,7 +8,7 @@ description: Turn any source (documents, PDFs, web links, pictures, YouTube vide
 A deck is a Python data file: a list of scenes, each a call into a catalogue. The engine draws, animates and
 packs it. You decide what each idea looks like when it happens. That decision is the whole job.
 
-Paths below are relative to this skill's folder. In the YT-Lessons repo, decks live in `presentations/decks/<id>.py`
+Paths below are relative to this skill's folder. In the yt-studio repo, decks live in `presentations/decks/<id>.py`
 and build to `presentations/<id>.html`. Elsewhere, make the same two folders in the project at hand.
 
 ## 1. Read the source properly
@@ -81,7 +81,7 @@ python3 test_deck.py                                      # after a theme, kit o
 
 Then in a real browser, on the built file served over http:
 
-1. Run `check.js` (its first lines show how; outside YT-Lessons, copy it into the served folder first). `problems` must be empty.
+1. Run `check.js` (its first lines show how; outside yt-studio, copy it into the served folder first). `problems` must be empty.
 2. **Look at every scene at its first and last beat.** The check measures text only; it cannot see a drawing that
    is lopsided, hides a label or means nothing.
 3. Look at one scene mid-motion, one in the other colour mode, and one at 390 px wide.

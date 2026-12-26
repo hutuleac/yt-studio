@@ -1,7 +1,7 @@
 # Scene catalogue
 
 Choose by the shape of the idea. `head` is a string or `[(beat, text), ...]` when the headline changes on the way.
-`say` is always required, `note` always optional. Working examples: `presentations/decks/*.py` in YT-Lessons.
+`say` is always required, `note` always optional. Working examples: `presentations/decks/*.py` in yt-studio.
 
 ## Open, speak, close
 | Scene | Use when | Call |

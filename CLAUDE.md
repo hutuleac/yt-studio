@@ -1,4 +1,4 @@
-# YT-Lessons — Project Notes
+# yt-studio — Project Notes
 
 Teaching material built from short-form video (YouTube Shorts and similar). Static HTML, no build
 step, no deps. `README.md` explains the architecture; this file is the agent-facing conventions.
@@ -9,8 +9,8 @@ vocabularies: no conviction/badge/ticker language in a note, and never force a 3
 through the brief's theme structure.
 
 ## Repo
-- **Remote:** https://github.com/hutuleac/YT-Lessons.git (`main`, no other branches)
-- **Pages:** live at https://hutuleac.github.io/YT-Lessons/, serving off `main`.
+- **Remote:** https://github.com/hutuleac/yt-studio.git (`main`, no other branches)
+- **Pages:** live at https://hutuleac.github.io/yt-studio/, serving off `main`.
 - Repo root should only ever gain built `<lesson-id>.html`, `<lesson-id>-deck.html` and the
   refreshed `index.html`. `art.py` and `assets/` sit beside `build.py`.
   Transcripts live in `source-data/<lesson-id>/`.
