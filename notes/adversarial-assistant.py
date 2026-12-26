@@ -29,6 +29,7 @@ NOTE = {
         " *true intuition uplifts quietly; false intuition flatters loudly*. An answer that feeds"
         " your ego, or contradicts what you already know to be true, deserves more doubt, not"
         " less. He gives no evidence for the rule; it is a heuristic for spotting the yes-man.",
+        "Lauren Tan has a principle for the same move, *attack the premise*. On Latent Space, Tan describes it as a way out of being stuck: when you keep butting your head against a problem, stop trying fixes and question the assumptions that define it. The Gumirov Brothers' video moves it earlier, to before the draft, because a review can only tell you whether the work followed the brief. If the offer is weak, a better sales page will not save it.",
     ],
     "numbers": [],
     "analogy": None,
@@ -38,6 +39,8 @@ NOTE = {
         "Run a second pass for red flags and black swans; allow it extra tokens.",
         "Push back on the answer yourself before acting on it.",
         "Close with: what should I have asked you? What am I missing? What are my blind spots?",
+        'Stuck after several fixes? Say: attack the premise of this problem.',
+        'Before a big draft, ask whether solving it as stated gets you the result you want.',
     ],
     "diagrams": [],
 
@@ -54,5 +57,7 @@ NOTE = {
             "title": "If I Had 10 Minutes With Your AI Prompts, Here's What I'd",
             "duration": "10:23",
         },
+        {'url': 'https://www.youtube.com/watch?v=iHjiMAGdD9Y', 'channel': 'Gumirov Brothers', 'title': 'SpaceX Engineer Revealed How The Top 1% Uses AI', 'duration': '12:20'},
+        {'url': 'https://www.youtube.com/watch?v=wyM8cSv85hk', 'channel': 'Latent Space', 'title': 'Why AI Agents Are Turning Into Bots — Lauren Tan & Matt Palmer', 'duration': '1:02:38'},
     ],
 }

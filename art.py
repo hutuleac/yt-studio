@@ -181,7 +181,17 @@ def relay():
     return out
 
 
+def margins():
+    """A small draft in the middle, and the large work around it."""
+    return [circ(400, 400, 370, "c"), path("M400 30 A370 370 0 0 1 400 770 Z", "a"),
+            circ(400, 400, 235, "g"), rect(310, 285, 180, 230, "b", 14),
+            line("M348 345 H452", "c", 16), line("M348 400 H452", "c", 16), line("M348 455 H410", "c", 16),
+            circ(98, 400, 50, "b"), circ(702, 400, 50, "c"), circ(400, 98, 34, "b"),
+            rect(0, 0, 120, 120, "a"), rect(680, 680, 120, 120, "b")]
+
+
 COVERS = {
+    "around-the-draft": ("plum", margins),
     "claude-code-projects": ("marigold", relay),
     "agent-evals": ("cobalt", traces),
     "expired-rules": ("tomato", bumpers),

@@ -41,6 +41,8 @@ NOTE = {
         " goal — \"make the sound design 1000x better, I don't even know what to ask for\" — he got"
         " a result he preferred, but only after rounds of reviewing its choices one by one. All the"
         " figures are from a single tool of his own, measured by him.",
+        "The Gumirov Brothers' video points to an older version of the argument, from Astro Teller of Google X: making something ten times better is often easier than making it 10% better. A 10% request leaves the existing design in place, while a 10x request breaks it. The video also gives the target a non-code form: cut half the system while keeping what matters, or hunt down every hidden assumption in a plan and test each one.",
+        'The same video says Lauren Tan named lack of ambition as the biggest mistake in how people prompt. In the original Q&A, Tan was asked about Grok Bot and meant something wider: people only ask it questions, when they could ask which of their own jobs it could take over. A 100x prompt also needs something to count. Matt Palmer makes that point to Tan in another interview: cut latency by a factor of ten works because the agent can measure the start and the end.',
     ],
     "numbers": [
         {"value": "315", "unit": "x", "label": "faster repeated clip preparation, after the \"friend found 10x\" prompt"},
@@ -63,6 +65,7 @@ NOTE = {
         "For vague goals, ask for altitude, depth or range: the outcome, an expert's questions, other fields' tools.",
         "Run it more than once; each pass finds different wins.",
         "Budget for long runs, and review the result — big asks make big changes.",
+        'For a plan or a text, ask it to cut half and keep what matters.',
     ],
     "diagrams": [],
 
@@ -72,4 +75,9 @@ NOTE = {
         "title": "This NEW Prompting Technique Will Make You Better Than 99%",
         "duration": "11:24",
     },
+    "also": [
+        {'url': 'https://www.youtube.com/watch?v=iHjiMAGdD9Y', 'channel': 'Gumirov Brothers', 'title': 'SpaceX Engineer Revealed How The Top 1% Uses AI', 'duration': '12:20'},
+        {'url': 'https://www.youtube.com/watch?v=doLKqG8TefU', 'channel': 'Matt Palmer', 'title': 'Grok Bot Q&A with Lauren Tan', 'duration': '1:26:32'},
+        {'url': 'https://www.youtube.com/watch?v=7_kbBlaCQ9k', 'channel': 'Matt Palmer', 'title': 'Software factories, the future of engineering, and mindset with Lauren Tan', 'duration': '1:32:41'},
+    ],
 }

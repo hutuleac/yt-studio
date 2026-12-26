@@ -24,6 +24,7 @@ NOTE = {
         " must take responsibility for them. Lakhani adds that AI makes learning itself cheaper"
         " — quizzing, alternative explanations — so the routine of learning how to learn"
         " is what he tells students to build.",
+        "Armin Ronacher, who created Flask, sees the same gap at home. Ronacher's son sends pull requests to a project they build together, using the same system to prompt the agent, and the difference in quality is very clear, because the son is not a software engineer. Ronacher calls it *true skill versus agent skill*. It is one family's experience, not a study.",
     ],
     "numbers": [],
     "analogy": {
@@ -34,6 +35,7 @@ NOTE = {
         "Do enough reps by hand to be able to explain the method.",
         "Then delegate, and review many outputs looking for patterns and errors.",
         "Use the AI to quiz you on the fundamentals.",
+        "Notice where you can't tell a good result from a bad one. Learn that part by hand.",
     ],
     "diagrams": [],
 
@@ -43,4 +45,8 @@ NOTE = {
         "title": "Harvard AI Professor: The People Most at Risk From AI Aren’t Who You Think",
         "duration": "51:35",
     },
+    "also": [
+        {'url': 'https://www.youtube.com/watch?v=iHjiMAGdD9Y', 'channel': 'Gumirov Brothers', 'title': 'SpaceX Engineer Revealed How The Top 1% Uses AI', 'duration': '12:20'},
+        {'url': 'https://www.youtube.com/watch?v=JNexz3Tbiu8', 'channel': 'AI Engineer', 'title': 'Build the Workshop Before the Software Factory — Armin Ronacher, Earendil', 'duration': '19:56'},
+    ],
 }

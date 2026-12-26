@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<title>The draft is the cheap part</title>
+<meta name="description" content="AI made producing a draft nearly free. Three habits from an engineer who ships thousands of agent-written changes a month sit around it: one before, one after, and one you never hand over.">
+<style>
+@font-face{font-family:Bricolage; src:url(assets/fonts/bricolage.woff2) format("woff2");
+  font-weight:400 800; font-stretch:75% 100%; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata.woff2) format("woff2");
+  font-weight:400 700; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata-italic.woff2) format("woff2");
+  font-weight:400 700; font-style:italic; font-display:swap}
+*,*::before,*::after{box-sizing:border-box}
+/* --g --on --a --b --c --onc are the lesson's colourway, set inline on <body> (or on a cover) by
+   art.py. The tokens below are the calm half: paper, ink, and the two fixed diagram meanings.
+   --tint is how the paper picks up the lesson's hue without any page repeating the mix. */
+:root{
+  --paper:#FFFFFF; --mix:1.5%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200;
+  --display:Bricolage,"Avenir Next Condensed","Helvetica Neue",Arial,sans-serif;
+  --serif:Literata,"Iowan Old Style",Georgia,serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --measure:clamp(560px,44vw,820px);
+  --wide:clamp(680px,72vw,1360px);
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+        --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
+}
+/* Explicit override for the deck's D-key toggle: wins over the media query either way
+   because it's set after it and matches on attribute rather than system preference. */
+:root[data-theme="dark"]{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+  --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
+:root[data-theme="light"]{--paper:#FFFFFF; --mix:1.5%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200}
+body{
+  --void:color-mix(in oklab,var(--g) var(--mix),var(--paper));
+  --surface:var(--void);
+  --surface-2:color-mix(in oklab,var(--g) 9%,color-mix(in oklab,var(--ink) 5%,var(--paper)));
+  --line:color-mix(in oklab,var(--ink) 34%,var(--void));
+  margin:0; background:var(--void); color:var(--ink);
+  font-family:var(--serif); font-size:clamp(18px,.55vw + 14px,22px); line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+html{-webkit-text-size-adjust:100%}
+::selection{background:var(--g); color:var(--on)}
+.wrap{max-width:var(--measure); margin:0 auto; padding:0 22px}
+h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-spacing:-.022em;
+  line-height:1; margin:0; text-wrap:balance}
+p{margin:0 0 1.35em}
+a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
+a:focus-visible,button:focus-visible,.plate:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
+  padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
+.art{display:block; width:100%; height:100%}
+
+/* ---- masthead: the cover ---- */
+.cover{background:var(--g); color:var(--on); display:grid; grid-template-columns:1.1fr .9fr; min-height:min(86vh,900px)}
+.cover>div{padding:clamp(28px,5vw,84px); display:flex; flex-direction:column; justify-content:center; gap:26px}
+.cover h1{font-size:clamp(40px,5.2vw,88px)}
+.cover p{margin:0; max-width:38em}
+.cover .standfirst{font-size:1.12em; line-height:1.5}
+.cover .audience{font-size:.88em}
+.home{display:inline-flex; align-items:center; gap:10px; font:700 17px/1 var(--display); text-decoration:none; margin-bottom:auto}
+.home img{display:block; width:30px; height:30px; border-radius:7px}
+.cover .meta{font:600 16px/1.3 var(--display); margin-top:auto}
+
+/* ---- progress rail ---- */
+.rail{position:fixed; left:0; top:0; bottom:0; width:6px; z-index:50}
+.rail i{display:block; width:100%; height:0; background:var(--g)}
+.rail.deep i{background:var(--interference)}
+.rail b{position:absolute; left:16px; font:600 13px/1 var(--display); color:var(--muted);
+  white-space:nowrap; transform:translateY(-50%); opacity:0; transition:opacity .2s}
+.rail.on b{opacity:1}
+@media (max-width:1100px){.rail{display:none}}
+
+/* ---- concept sections ---- */
+section{padding:clamp(64px,10vh,120px) 0 0}
+.bridge{font-size:1.1em; line-height:1.5; color:var(--muted); font-style:italic;
+  max-width:var(--measure); margin:clamp(64px,10vh,120px) auto 0; padding:0 22px}
+.bridge + section{padding-top:30px}
+.chead{margin-bottom:36px}
+.chead h2{font-size:clamp(34px,4.2vw,64px); margin-bottom:20px}
+.oneline{font-size:1.18em; line-height:1.45; margin:0 0 14px}
+.chain{font:500 16px/1.4 var(--display); color:var(--muted); margin:0}
+.chain a{color:var(--ink)}
+
+/* ---- numbers ---- */
+.figs{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:10px;
+  margin:44px auto; padding:0 22px; max-width:var(--wide)}
+.fig{background:var(--surface-2); padding:22px 22px 24px; border-radius:12px}
+.fig:first-child{background:var(--g); color:var(--on)}
+.fig b{display:block; font:800 clamp(30px,2.9vw,46px)/1 var(--display); font-stretch:80%; letter-spacing:-.02em}
+.fig i{display:block; font:700 16px/1.2 var(--display); margin-top:4px; font-style:normal}
+.fig i:empty{display:none}
+.fig span{display:block; font:500 16px/1.4 var(--display); margin-top:12px}
+
+/* ---- diagrams ---- */
+figure{margin:56px auto; max-width:var(--wide); padding:0 22px}
+figcaption{margin-bottom:20px; max-width:46em}
+figcaption b{display:block; font:800 clamp(22px,2vw,30px)/1.1 var(--display); font-stretch:84%; letter-spacing:-.015em; margin-bottom:8px}
+figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--muted)}
+.plate{border-top:3px solid var(--ink); border-bottom:1px solid var(--line); padding:34px 0 30px; overflow-x:auto}
+/* Below ~470px the diagrams would shrink until their labels overflow their own boxes, so they
+   scroll inside the plate instead. SVG text scales with the plate, so the cap is set high. */
+.plate svg{display:block; width:100%; min-width:420px; max-width:940px; margin:0 auto; height:auto; overflow:visible}
+/* A source chart is a citation, not a themed diagram: it keeps its own baked-in background. */
+.plate.photo{padding:0; border:0}
+.plate.photo img{display:block; width:100%; height:auto; border-radius:12px}
+.d-label{font:500 11px var(--display); fill:color-mix(in oklab,var(--ink) 82%,var(--void)); letter-spacing:.01em}
+.d-num{font:700 12px var(--display); fill:var(--sand)}
+.d-node{font:600 12.5px var(--display); fill:var(--ink)}
+.d-fix{font:700 12.5px var(--display); fill:var(--signal)}
+
+/* ---- analogy ---- */
+.analogy{background:var(--c); color:var(--onc); margin:64px 0; padding:clamp(44px,8vh,90px) 22px}
+.analogy>*{max-width:var(--wide); margin:0 auto; display:block}
+.analogy q{quotes:none; font:700 clamp(27px,3.3vw,52px)/1.12 var(--display); font-stretch:86%; letter-spacing:-.018em; text-wrap:balance}
+.analogy p{margin-top:24px; font-size:1em}
+
+/* ---- practice ---- */
+.do{max-width:var(--wide); margin:56px auto 0; padding:0 22px}
+.do>div{background:var(--g); color:var(--on); padding:clamp(26px,3.4vw,52px); border-radius:16px}
+.do h3{font-size:clamp(28px,2.8vw,42px); margin-bottom:24px}
+.do ul{margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr)); gap:0 48px}
+.do li{font:500 18px/1.42 var(--display); padding:16px 0 16px 38px; position:relative;
+  border-top:1px solid color-mix(in oklab,var(--on) 40%,var(--g))}
+.tickbox{position:absolute; left:0; top:17px; width:22px; height:22px}
+
+/* ---- source ---- */
+.src{max-width:var(--wide); margin:20px auto 0; padding:0 22px; display:flex; flex-wrap:wrap; gap:2px 0;
+  font:500 12.5px/1.5 var(--display); color:var(--muted)}
+.src::before{content:"Sources"; font-weight:700; margin-right:8px}
+.src a{color:inherit; text-decoration:none}
+.src a:not(:last-child)::after{content:"·"; margin:0 8px}
+.src a:hover{color:var(--ink); text-decoration:underline}
+
+/* ---- closing ---- */
+.close{background:var(--g); color:var(--on); margin-top:clamp(80px,12vh,140px); display:grid; grid-template-columns:.8fr 1.2fr}
+.close>div{padding:clamp(48px,8vw,120px) clamp(28px,5vw,84px)}
+.close h2{font-size:clamp(36px,4.6vw,76px); margin-bottom:24px}
+.close p{font-size:1.12em; max-width:36em; margin:0 0 30px}
+.close .art{max-height:640px}
+.go{display:inline-flex; align-items:center; gap:9px; font:700 17px/1 var(--display); text-decoration:none;
+  padding:14px 20px; border-radius:999px; border:2px solid currentColor; transition:background .2s,color .2s}
+.go svg{width:15px; height:15px}
+.go-read{background:var(--on); color:var(--g); border-color:var(--on)}
+.go-read:hover{background:transparent; color:var(--on)}
+.go-deck:hover{background:var(--on); color:var(--g)}
+.goes{display:flex; flex-wrap:wrap; gap:10px}
+@media (max-width:820px){
+  .cover,.close{grid-template-columns:1fr; min-height:0}
+  .cover .art{height:74vw; order:-1}
+  .close .art{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important; scroll-behavior:auto!important}}
+</style>
+</head>
+<body style="--g:#5A2A8C;--on:#FFFFFF;--a:#FF7B4F;--b:#B4F0CF;--c:#220B3D;--onc:#F1E6FF">
+<div class="rail" id="rail"><i></i></div>
+<header class="cover"><div><a class="home" href="index.html"><img src="assets/favicon.svg" alt="">Lessons</a>
+<h1>The draft is the cheap part</h1><p class="standfirst">AI made producing a draft nearly free. Three habits from an engineer who ships thousands of agent-written changes a month sit around it: one before, one after, and one you never hand over.</p>
+<p class="audience"><strong>For you if:</strong> You use AI for real work, no coding needed, and the drafts come back confident but off.</p>
+<p class="meta">Working with AI, 3 concepts</p>
+</div><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="400" cy="400" r="370" fill="var(--c)"/></g><g class="sh" style="--i:1"><path d="M400 30 A370 370 0 0 1 400 770 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><circle cx="400" cy="400" r="235" fill="var(--g)"/></g><g class="sh" style="--i:3"><rect x="310" y="285" width="180" height="230" rx="14" fill="var(--b)"/></g><g class="sh" style="--i:4"><path d="M348 345 H452" fill="none" stroke="var(--c)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:5"><path d="M348 400 H452" fill="none" stroke="var(--c)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:6"><path d="M348 455 H410" fill="none" stroke="var(--c)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:7"><circle cx="98" cy="400" r="50" fill="var(--b)"/></g><g class="sh" style="--i:8"><circle cx="702" cy="400" r="50" fill="var(--c)"/></g><g class="sh" style="--i:9"><circle cx="400" cy="98" r="34" fill="var(--b)"/></g><g class="sh" style="--i:10"><rect x="0" y="0" width="120" height="120" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:11"><rect x="680" y="680" width="120" height="120" rx="0" fill="var(--b)"/></g></svg></header>
+<main>
+<section id="say-it-back">
+<div class="wrap"><div class="chead">
+<h2>In your own words</h2>
+<p class="oneline">Before the agent builds anything, have it repeat your request in its own words, so a misunderstanding costs one reply instead of one rebuild.</p>
+<p class="chain">Concept 1 of 3. Stands on its own.</p>
+</div></div>
+<div class="wrap">
+<p>Lauren Tan, an engineer on Grok Bot, keeps a skill called <em>in your own words</em>. It is about one sentence long and tells the agent to repeat what you said, but in the agent's words. Tan's reason, on the Latent Space podcast: agents now print good code by default, so the bottleneck has become intent. The open question is whether the agent understood you.</p>
+<p>The rewording is what makes it a test. An agent can echo your sentence without settling what it means. To say it differently it has to commit to one reading, and you can compare that reading with the one in your head. That explanation is this note's, not Tan's.</p>
+<p>It matters most outside your own field. Tan was making music for a game with no music background, and used the skill to have the agent restate the request and offer short clips to check against. The other cure is to learn the word. Matt Palmer, on the same podcast, gives the example: you can describe a movement that starts fast and goes slow, or you can say <em>exponential easing</em>. Palmer's way of learning such terms is by talking with the agent.</p>
+<p>This is not the <a class="ref" href="skill-design-principles.html#grooming-skill">The grooming skill</a>. That one interviews you to collect what you left out. This one checks what you did say. The video adds a useful extension: ask for the top three assumptions too, which brings some of the missing part into view.</p>
+</div>
+<figure><figcaption><b>Where a misunderstanding gets caught</b><span>The same wrong reading, caught at two different points. Illustrative, not measured.</span></figcaption><div class="plate"><svg viewBox="0 0 520 230" role="img"
+  aria-label="Two rows. Top row, no restatement: request, then build, then review, where the wrong reading is found and the build is redone. Bottom row, with restatement: request, then the agent says it back, where the wrong reading is found, then one build.">
+  <text x="0" y="16" class="d-label">STRAIGHT TO WORK</text>
+  <rect x="0" y="28" width="100" height="42" rx="5" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="50" y="54" class="d-node" text-anchor="middle">request</text>
+  <path d="M104 49 H126" stroke="var(--muted)" stroke-width="2" fill="none"/>
+  <rect x="130" y="28" width="240" height="42" rx="5" fill="var(--interference)" fill-opacity="0.2" stroke="var(--interference)"/>
+  <text x="250" y="54" class="d-node" text-anchor="middle">build the wrong thing</text>
+  <path d="M374 49 H396" stroke="var(--muted)" stroke-width="2" fill="none"/>
+  <rect x="400" y="28" width="118" height="42" rx="5" fill="var(--surface-2)" stroke="var(--interference)"/>
+  <text x="459" y="54" class="d-node" text-anchor="middle">found here</text>
+  <path d="M459 74 V92 H250 V76" stroke="var(--interference)" stroke-width="2" fill="none"/>
+  <text x="354" y="108" class="d-label" text-anchor="middle">rebuild</text>
+  <text x="0" y="142" class="d-label">SAY IT BACK FIRST</text>
+  <rect x="0" y="154" width="100" height="42" rx="5" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="50" y="180" class="d-node" text-anchor="middle">request</text>
+  <path d="M104 175 H126" stroke="var(--muted)" stroke-width="2" fill="none"/>
+  <rect x="130" y="154" width="118" height="42" rx="5" fill="var(--signal)" fill-opacity="0.2" stroke="var(--signal)"/>
+  <text x="189" y="180" class="d-node" text-anchor="middle">found here</text>
+  <path d="M189 200 V216 H50 V202" stroke="var(--signal)" stroke-width="2" fill="none"/>
+  <text x="262" y="220" class="d-label">one corrected reply</text>
+  <path d="M252 175 H274" stroke="var(--muted)" stroke-width="2" fill="none"/>
+  <rect x="278" y="154" width="240" height="42" rx="5" fill="var(--surface-2)" stroke="var(--line)"/>
+  <text x="398" y="180" class="d-node" text-anchor="middle">build the right thing</text>
+</svg></div></figure>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Add one line: explain my goal back in your own words before you start.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Ask for its top three assumptions in the same reply.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Correct the restatement, not the finished work.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Outside your field, ask for short samples along with the restatement.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Ask for the proper term for what you are describing, then use it.</li>
+</ul></div></div>
+<div class="src"><a href="https://www.youtube.com/watch?v=iHjiMAGdD9Y" target="_blank" rel="noopener">Gumirov Brothers &middot; SpaceX Engineer Revealed How The Top 1% Uses AI &middot; 12:20 &#8599;</a><a href="https://www.youtube.com/watch?v=wyM8cSv85hk" target="_blank" rel="noopener">Latent Space &middot; Why AI Agents Are Turning Into Bots — Lauren Tan &amp; Matt Palmer &middot; 1:02:38 &#8599;</a></div>
+</section>
+<p class="bridge">Now the agent understood you and built the thing. Next question: who is fit to judge it?</p>
+<section id="rival-judge">
+<div class="wrap"><div class="chead">
+<h2>The rival judge</h2>
+<p class="oneline">Models tend to favour answers from their own family, so the reviewer of a draft should come from a different one.</p>
+<p class="chain">Concept 2 of 3. Stands on its own.</p>
+</div></div>
+<div class="wrap">
+<p>Lauren Tan's skill plugin has an evals playbook: it helps you build a rubric, then uses models as judges. One of the judges comes from a different model family than the parent, because Tan found that models tend to favour responses from their own family. Adding an adversarial model makes the result, in Tan's words, less biased. Tan said this about evals; the video extends it to everyday drafts.</p>
+<p>Research backs the narrower claim that a model favours <em>its own</em> output. Panickssery and colleagues found evaluators scoring their own text higher where people saw equal quality, and the better a model recognised its own writing, the stronger the bias. A later study across seven model families adds a limit: stronger models prefer themselves mostly because their answers really are better. The harmful part shows up when the model was wrong, and then stronger models are <em>more</em> biased towards their own mistake.</p>
+<p>That is why a fresh chat is only half a fix. It removes the conversation that argued for the draft, but the same model still brings the same preferences. The second study also found that having the judge reason at length before scoring reduces the harmful bias, which helps when you only have one model.</p>
+<p>A rival is a different set of blind spots, not a correct one. It can invent convincing objections, so it proposes and you rule. For a judge you run many times, test it against your own labels first: that is the <a class="ref" href="agent-evals.html#calibrated-judge">Calibrating the judge</a>. To change how one assistant answers you, use the <a class="ref" href="working-with-ai-judgment.html#adversarial-assistant">Make the assistant argue against you</a>.</p>
+<p>Checking takes a real share of the budget. In the keynote, Tan cites a tweet from an engineer named Cindy, who puts 70% of daily tokens into verification, and says most of Tan's own usage goes there too. The video credits Armin Ronacher with the same share. In Ronacher's talk, 70% is instead roughly how far into a run verification <em>starts</em>.</p>
+</div>
+<div class="figs">
+<div class="fig"><b>70%</b><i></i><span>of one engineer's daily tokens go to verification, by that engineer's own account</span></div>
+</div>
+<figure><figcaption><b>What a second look can see</b><span>Each circle is what one model misses. A same-family judge misses nearly the same things. Illustrative, not measured.</span></figcaption><div class="plate"><svg viewBox="0 0 520 230" role="img"
+  aria-label="Two pairs of circles showing blind spots. Left, author and same-family judge: the circles overlap almost completely, so most flaws are missed by both. Right, author and rival judge: the circles overlap only a little, so few flaws are missed by both.">
+  <text x="120" y="18" class="d-label" text-anchor="middle">SAME FAMILY</text>
+  <circle cx="108" cy="108" r="66" fill="var(--interference)" fill-opacity="0.28" stroke="var(--interference)"/>
+  <circle cx="132" cy="108" r="66" fill="var(--interference)" fill-opacity="0.28" stroke="var(--interference)"/>
+  <text x="120" y="105" class="d-node" text-anchor="middle">missed</text>
+  <text x="120" y="121" class="d-node" text-anchor="middle">by both</text>
+  <text x="120" y="208" class="d-label" text-anchor="middle">most flaws survive</text>
+  <path d="M250 24 V206" stroke="var(--line)" stroke-width="1.5" fill="none"/>
+  <text x="390" y="18" class="d-label" text-anchor="middle">RIVAL FAMILY</text>
+  <circle cx="344" cy="108" r="66" fill="var(--signal)" fill-opacity="0.16" stroke="var(--signal)"/>
+  <circle cx="436" cy="108" r="66" fill="var(--signal)" fill-opacity="0.16" stroke="var(--signal)"/>
+  <path d="M390 60.7 A66 66 0 0 1 390 155.3 A66 66 0 0 1 390 60.7 Z" fill="var(--interference)" fill-opacity="0.45"/>
+  <text x="322" y="105" class="d-node" text-anchor="middle">judge</text>
+  <text x="322" y="121" class="d-node" text-anchor="middle">catches</text>
+  <text x="458" y="105" class="d-node" text-anchor="middle">author</text>
+  <text x="458" y="121" class="d-node" text-anchor="middle">got right</text>
+  <text x="390" y="208" class="d-label" text-anchor="middle">only the overlap survives</text>
+</svg></div></figure>
+<div class="analogy"><q>You just handed the defendant a judge's wig and asked him to sentence himself.</q><p>A fresh chat with the same model is, in the video's image, the defendant's twin brother on the bench.</p></div>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Give the finished draft to a model from another company, in a clean chat.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Say: assume this has flaws. Point to weak claims, logical leaps and missing steps.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Leave out who wrote it and why you like it.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Only one model available? Have it reason at length before it scores.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Accept or reject each criticism yourself.</li>
+</ul></div></div>
+<div class="src"><a href="https://www.youtube.com/watch?v=iHjiMAGdD9Y" target="_blank" rel="noopener">Gumirov Brothers &middot; SpaceX Engineer Revealed How The Top 1% Uses AI &middot; 12:20 &#8599;</a><a href="https://www.youtube.com/watch?v=wyM8cSv85hk" target="_blank" rel="noopener">Latent Space &middot; Why AI Agents Are Turning Into Bots — Lauren Tan &amp; Matt Palmer &middot; 1:02:38 &#8599;</a><a href="https://www.youtube.com/watch?v=O_zcc6Xl12g" target="_blank" rel="noopener">AI Engineer &middot; All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI &middot; 17:31 &#8599;</a><a href="https://www.youtube.com/watch?v=JNexz3Tbiu8" target="_blank" rel="noopener">AI Engineer &middot; Build the Workshop Before the Software Factory — Armin Ronacher, Earendil &middot; 19:56 &#8599;</a><a href="https://arxiv.org/abs/2404.13076" target="_blank" rel="noopener">Panickssery, Bowman, Feng &middot; LLM Evaluators Recognize and Favor Their Own Generations &middot; article &#8599;</a><a href="https://arxiv.org/abs/2504.03846" target="_blank" rel="noopener">Chen et al. &middot; Do LLM Evaluators Prefer Themselves for a Reason? &middot; article &#8599;</a></div>
+</section>
+<p class="bridge">The rival only proposes. The ruling is yours, and that takes judgment you have to keep in shape.</p>
+<section id="writing-is-thinking">
+<div class="wrap"><div class="chead">
+<h2>Writing is thinking</h2>
+<p class="oneline">Forcing an idea into sentences is where you find out whether it holds, so handing over the writing hands over the thinking too.</p>
+<p class="chain">Concept 3 of 3. Stands on its own.</p>
+</div></div>
+<div class="wrap">
+<p>Tan ships thousands of code changes through agents and still posted: <em>i never let agents write for me</em>. That covers docs and posts, and even prompts, with the admission that prompts are harder once agents manage other agents. The reason given is that writing is thinking, a skill Tan does not want to lose.</p>
+<p>In a Q&amp;A with Matt Palmer, Tan calls writing <em>a form of thinking</em> and gives the detail: in voice mode the words come out as a stream of consciousness, and sometimes just ramble. Typing is slower, and the slow part is the useful part. A sentence needs a subject, a claim and a link to the one before, so an argument with a hole in it is hard to get down on the page.</p>
+<p>The video draws the longer consequence. If you stop doing this, your taste weakens, and taste is what the other habits run on. You need it to set an ambitious target, and to tell whether a <a class="ref" href="#rival-judge">The rival judge</a> found a real flaw or made one up. That is an argument, not a measured result, but it matches what Lakhani reports about people who hand everything over (<a class="ref" href="working-with-ai-judgment.html#work-modes">Cyborg, centaur, self-automator</a>).</p>
+<p>The line is not no AI near the text. Research, repetitive work and stress-testing can all be handed over. What stays with you is the argument and the final call.</p>
+</div>
+<div class="analogy"><q>A forklift at the gym can lift a hundred times more weight than you ever could. It will also leave your muscles the exact same size.</q><p>Use the forklift when you need the weight moved. Lift it yourself when the point is getting stronger.</p></div>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Write the first version of your argument yourself, by typing.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Then give it to a model to attack, not to rewrite.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Stuck on a sentence? Treat it as a gap in the idea first.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Let AI gather, sort and check the material around it.</li>
+</ul></div></div>
+<div class="src"><a href="https://www.youtube.com/watch?v=iHjiMAGdD9Y" target="_blank" rel="noopener">Gumirov Brothers &middot; SpaceX Engineer Revealed How The Top 1% Uses AI &middot; 12:20 &#8599;</a><a href="https://x.com/poteto/status/2109885001584292091" target="_blank" rel="noopener">Lauren Tan on X &middot; i love writing. i never let agents write for me &middot; article &#8599;</a><a href="https://www.youtube.com/watch?v=doLKqG8TefU" target="_blank" rel="noopener">Matt Palmer &middot; Grok Bot Q&amp;A with Lauren Tan &middot; 1:26:32 &#8599;</a></div>
+</section>
+<div class="close"><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="400" cy="400" r="370" fill="var(--c)"/></g><g class="sh" style="--i:1"><path d="M400 30 A370 370 0 0 1 400 770 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><circle cx="400" cy="400" r="235" fill="var(--g)"/></g><g class="sh" style="--i:3"><rect x="310" y="285" width="180" height="230" rx="14" fill="var(--b)"/></g><g class="sh" style="--i:4"><path d="M348 345 H452" fill="none" stroke="var(--c)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:5"><path d="M348 400 H452" fill="none" stroke="var(--c)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:6"><path d="M348 455 H410" fill="none" stroke="var(--c)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:7"><circle cx="98" cy="400" r="50" fill="var(--b)"/></g><g class="sh" style="--i:8"><circle cx="702" cy="400" r="50" fill="var(--c)"/></g><g class="sh" style="--i:9"><circle cx="400" cy="98" r="34" fill="var(--b)"/></g><g class="sh" style="--i:10"><rect x="0" y="0" width="120" height="120" rx="0" fill="var(--a)"/></g><g class="sh" style="--i:11"><rect x="680" y="680" width="120" height="120" rx="0" fill="var(--b)"/></g></svg><div><h2>Spend your effort around the draft</h2><p>Check the understanding before the work starts. Get the result judged by a model that did not write it. Do your own thinking in your own sentences.</p><div class="goes"><a class="go go-read" href="around-the-draft-deck.html">Present it <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a><a class="go go-deck" href="index.html">All lessons <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a></div></div></div>
+</main>
+<script>
+(function(){
+  var r=document.getElementById('rail'),f=r.firstElementChild,t=r.lastElementChild;
+  function u(){
+    var h=document.documentElement,
+        m=(h.scrollHeight-h.clientHeight)||1,
+        p=Math.min(1,Math.max(0,(h.scrollTop||document.body.scrollTop)/m));
+    f.style.height=(p*100)+'%';
+    if(t!==f){
+      t.style.top=(4+p*92)+'%';
+      t.textContent=p<0.72?'smart zone':'dumb zone';
+      r.classList.toggle('deep',p>=0.72);
+    }
+    r.classList.toggle('on',p>0.02);
+  }
+  addEventListener('scroll',u,{passive:true}); addEventListener('resize',u); u();
+})();
+</script>
+<script>
+(function(){
+  function u(){
+    Array.prototype.forEach.call(document.querySelectorAll('.plate'),function(p){
+      if(p.scrollWidth>p.clientWidth+1){
+        p.setAttribute('tabindex','0'); p.setAttribute('role','group');
+        p.setAttribute('aria-label','Diagram, scrolls sideways');
+      } else ['tabindex','role','aria-label'].forEach(function(a){ p.removeAttribute(a) });
+    });
+  }
+  addEventListener('resize',u); addEventListener('load',u); u();
+})();
+</script>
+</body>
+</html>

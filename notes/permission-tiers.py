@@ -36,6 +36,8 @@ NOTE = {
         "packet]]'s review checklist and task scoping get stronger, more work can move from"
         " ask-first toward safe. The alternative — starting at full autonomy — just moves the"
         " same review burden from before the change to after the incident.",
+        "Another way to sort the same actions is by whether you can undo them. A two-way door can be walked back, like a draft you delete. A one-way door cannot, like a sent email or a payment. Matt Pocock put that split to Lauren Tan, whose answer was about checking: where the work can be verified well, one-way doors become two-way doors *in a sense*, and where it can't, high autonomy is very hard to reach.",
+        "Tan's travel bot shows the split inside one task. It got a link to a Slack message, then worked out a multi-leg trip and the hotels on its own, with one instruction: check in before you book. The research ran free and the purchase waited for a yes. In the same interview Peter Yang sums up the path to that point, and Tan agrees: run the workflow with the bot by hand, turn it into a skill once you are comfortable, and only then put it on a schedule.",
     ],
 
     "numbers": [],
@@ -49,6 +51,8 @@ NOTE = {
         " much autonomy the agent has earned elsewhere.",
         "Start conservative and use plan mode plus manual review for anything new, then loosen as"
         " trust and tooling (routines, review checklist) mature.",
+        'Ask of each action: can I undo this? If not, it waits for your yes.',
+        'Let the agent do the research, and have it check in right before the step that commits you.',
     ],
 
     "diagrams": [
@@ -78,4 +82,9 @@ NOTE = {
         "title": "Claude Code New Features, Explained",
         "duration": "48:10",
     },
+    "also": [
+        {'url': 'https://www.youtube.com/watch?v=iHjiMAGdD9Y', 'channel': 'Gumirov Brothers', 'title': 'SpaceX Engineer Revealed How The Top 1% Uses AI', 'duration': '12:20'},
+        {'url': 'https://www.youtube.com/watch?v=MN9dGgmLyso', 'channel': 'Matt Pocock', 'title': "LIVE: Poteto (creator of pstack) on shipping 1,000's of PR's a month at SpaceX", 'duration': '1:05:36'},
+        {'url': 'https://www.youtube.com/watch?v=xZ5TEaleUdg', 'channel': 'Peter Yang', 'title': 'We Built Grok Bot. Here Are Our 14 Best Bots | Peng Zheng & Lauren Tan', 'duration': '45:04'},
+    ],
 }
