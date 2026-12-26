@@ -35,7 +35,7 @@ DECK = {
                ("How", ["Check every test", "Run it five times", "Write a file", "Start a new agent"]),
                "His advice on prompting: describe the result, as you would when handing work to a capable colleague. Leave the steps out."),
         S.rewrite("The same job, *asked twice*",
-                  ("His bad prompt", "[audit every unit test in tests/unit/] and [run them 5 times] to find flaky tests. [record results in results.txt.] then start a new agent to check each result.", "Five steps to follow"),
+                  ("His bad prompt", "[audit every unit test in tests/unit/] and [run them 5 times] to find flaky tests. [record results in results.txt.] then start a new agent to check each result…", "Every step spelled out"),
                   ("His good prompt", "[fix the root causes for all our flakies.] use the data from ci to find flakes. [be exhaustive.] [do it weekly.]", "One result to reach"),
                   "The first prompt scripts every move. The second names the goal, the standard and the rhythm. The weekly part turns it into a routine that runs without you."),
         S.versus("January", "Now", [("Five numbered tabs", "Projects"), ("Terminal and web", "All in the cloud"), ("A plan before any code", "Auto mode")],

@@ -8,6 +8,7 @@ body{margin:0;font:500 20px/1.5 Geist,system-ui,sans-serif}
 .scene{position:relative;overflow:hidden;background:var(--paper)}
 .scene>svg{display:block;width:100%;height:auto;overflow:visible}
 .say{margin:0;padding:20px 24px 28px;max-width:44em;color:var(--ink);background:var(--paper);position:relative}
+.say small{display:block;margin-top:14px;font-size:16px;color:var(--soft)}
 
 /* One scene fills the window; the change between scenes is a hard cut. */
 .js:not(.overview) body{height:100dvh;overflow:hidden}
@@ -98,7 +99,9 @@ body{margin:0;font:500 20px/1.5 Geist,system-ui,sans-serif}
 }
 @media print{
   @page{size:16in 9in;margin:0}
-  .hud,.bar,.say{display:none!important}
+  .hud,.bar,.sr,.say,.js:not(.overview) .say{display:none!important}
   html.js:not(.overview) body{height:auto;overflow:visible}
-  html.js:not(.overview) .scene{display:block;position:relative;break-after:page}
+  html.js:not(.overview) .scene{display:block;position:relative;height:8.98in;break-after:page;break-inside:avoid}
+  html.js:not(.overview) .scene:last-child{break-after:auto}
+  html.js:not(.overview) .scene>svg{height:100%;margin:0}
 }

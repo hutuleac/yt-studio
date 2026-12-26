@@ -38,6 +38,9 @@ assert kit.ease_time(.5) == .5 and kit.ease_time(1) == 1
 # beats: arrival plus one press per row; a travelling object counts too
 assert build.beats(S.versus("A", "B", [("a", "b"), ("c", "d")], "x")["svg"]) == 2
 assert build.beats(kit.mv("", {0: (0, 0), 3: (1, 1)})) == 3
+# "Illustration" must reach phones as text, whatever the scene calls it
+assert S.waffle(5, "x", "y", note="Illustration")["note"] == "Illustration"
+assert S.photo("x", "y.jpg", "z", credit="NASA")["note"] == "NASA"
 # a scene without narration would be blank on a phone
 try:
     S.number(1, "x", "  ")

@@ -97,8 +97,9 @@ def render(s, n, folder):
             sys.exit(f"picture not found: {p}")
         return f'href="{data_uri(p)}"'
     svg = re.sub(r'(?<=<image )href="(?!data:)([^"]+)"', inline, unique(s["svg"], n))
+    note = f'<small>{esc(s["note"])}</small>' if s.get("note") else ""
     return (f'<section class="scene" id="scene-{n}" data-beats="{beats(svg)}" data-title="{esc(s["title"])}">'
-            f'<svg viewBox="0 0 {S.W} {S.H}" role="img" aria-label="{esc(s["title"])}">{svg}</svg><p class="say">{esc(s["say"])}</p></section>')
+            f'<svg viewBox="0 0 {S.W} {S.H}" role="img" aria-label="{esc(s["title"])}">{svg}</svg><p class="say">{esc(s["say"])}{note}</p></section>')
 
 
 def build(path, out):

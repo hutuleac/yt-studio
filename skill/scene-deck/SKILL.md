@@ -81,7 +81,7 @@ python3 test_deck.py                                      # after a theme, kit o
 
 Then in a real browser, on the built file served over http:
 
-1. Run `check.js` (its first line shows how). `problems` must be empty.
+1. Run `check.js` (its first lines show how; outside YT-Lessons, copy it into the served folder first). `problems` must be empty.
 2. **Look at every scene at its first and last beat.** The check measures text only; it cannot see a drawing that
    is lopsided, hides a label or means nothing.
 3. Look at one scene mid-motion, one in the other colour mode, and one at 390 px wide.

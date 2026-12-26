@@ -4,6 +4,8 @@ Shared arguments: say = the narration (always required: it is the notes view and
 note = small line under the drawing (source, or "Illustration" when the data is made up).
 Headlines mark their accent with *stars*. `head` may be a string or [(beat, text), ...].
 """
+import functools
+import inspect
 import math
 import random
 
@@ -298,7 +300,7 @@ def receipts(head, left, right, say, note=""):
 
 
 def seesaw(head, heavy, light, say, note=""):
-    """Weight against weight. heavy/light: (number, label). The beam tips when the light side is judged enough."""
+    """Weight against weight. heavy/light: (number, label). The beam gives a little when the light side lands, no more."""
     def stack(n, x):
         n, r = min(n, 60), random.Random(5)
         th = min(9, 330 / max(n, 1))
@@ -585,3 +587,17 @@ def daynight(first, then, badges, say, note=""):
     for b, s in enumerate(badges):
         svg += fx("pop", pill(1320, 820, s, size=fit(s, 320, 36), w=380, h=76), b, .2, b + 1 if b + 1 < n else None)
     return scene(svg, say, first)
+
+
+def _with_note(f):
+    """Drawn labels are too small to read on a phone, so the note also travels as text under the narration."""
+    @functools.wraps(f)
+    def g(*a, **k):
+        args = inspect.signature(f).bind(*a, **k).arguments
+        return {**f(*a, **k), "note": args.get("note") or args.get("credit") or ""}
+    return g
+
+
+for _n, _f in list(globals().items()):
+    if inspect.isfunction(_f) and _f.__module__ == __name__ and _n != "scene" and not _n.startswith("_"):
+        globals()[_n] = _with_note(_f)
