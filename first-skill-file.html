@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<title>Teach it a job you know, and outlast week two</title>
+<meta name="description" content="Garry Tan says a markdown file can be an employee. Two things decide whether yours becomes one: which job you pick, and whether you stay until it pays.">
+<style>
+@font-face{font-family:Bricolage; src:url(assets/fonts/bricolage.woff2) format("woff2");
+  font-weight:400 800; font-stretch:75% 100%; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata.woff2) format("woff2");
+  font-weight:400 700; font-display:swap}
+@font-face{font-family:Literata; src:url(assets/fonts/literata-italic.woff2) format("woff2");
+  font-weight:400 700; font-style:italic; font-display:swap}
+*,*::before,*::after{box-sizing:border-box}
+/* --g --on --a --b --c --onc are the lesson's colourway, set inline on <body> (or on a cover) by
+   art.py. The tokens below are the calm half: paper, ink, and the two fixed diagram meanings.
+   --tint is how the paper picks up the lesson's hue without any page repeating the mix. */
+:root{
+  --paper:#FFFFFF; --mix:1.5%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200;
+  --display:Bricolage,"Avenir Next Condensed","Helvetica Neue",Arial,sans-serif;
+  --serif:Literata,"Iowan Old Style",Georgia,serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --measure:clamp(560px,44vw,820px);
+  --wide:clamp(680px,72vw,1360px);
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+        --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
+}
+/* Explicit override for the deck's D-key toggle: wins over the media query either way
+   because it's set after it and matches on attribute rather than system preference. */
+:root[data-theme="dark"]{--paper:#121217; --mix:9%; --ink:#F4F4F8; --muted:#B0B0BD;
+  --signal:#8FB0FF; --interference:#FF9478; --sand:#FFCB57}
+:root[data-theme="light"]{--paper:#FFFFFF; --mix:1.5%; --ink:#15151C; --muted:#55555F;
+  --signal:#1F45C4; --interference:#C2301A; --sand:#8A5200}
+body{
+  --void:color-mix(in oklab,var(--g) var(--mix),var(--paper));
+  --surface:var(--void);
+  --surface-2:color-mix(in oklab,var(--g) 9%,color-mix(in oklab,var(--ink) 5%,var(--paper)));
+  --line:color-mix(in oklab,var(--ink) 34%,var(--void));
+  margin:0; background:var(--void); color:var(--ink);
+  font-family:var(--serif); font-size:clamp(18px,.55vw + 14px,22px); line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+html{-webkit-text-size-adjust:100%}
+::selection{background:var(--g); color:var(--on)}
+.wrap{max-width:var(--measure); margin:0 auto; padding:0 22px}
+h1,h2,h3{font-family:var(--display); font-weight:800; font-stretch:82%; letter-spacing:-.022em;
+  line-height:1; margin:0; text-wrap:balance}
+p{margin:0 0 1.35em}
+a{color:inherit; text-underline-offset:.18em; text-decoration-thickness:.07em}
+a:focus-visible,button:focus-visible,.plate:focus-visible{outline:3px solid currentColor; outline-offset:4px}
+code{font-family:var(--mono); font-size:.84em; background:color-mix(in oklab,currentColor 11%,transparent);
+  padding:.08em .32em; border-radius:4px; overflow-wrap:anywhere}
+.art{display:block; width:100%; height:100%}
+
+/* ---- masthead: the cover ---- */
+.cover{background:var(--g); color:var(--on); display:grid; grid-template-columns:1.1fr .9fr; min-height:min(86vh,900px)}
+.cover>div{padding:clamp(28px,5vw,84px); display:flex; flex-direction:column; justify-content:center; gap:26px}
+.cover h1{font-size:clamp(40px,5.2vw,88px)}
+.cover p{margin:0; max-width:38em}
+.cover .standfirst{font-size:1.12em; line-height:1.5}
+.cover .audience{font-size:.88em}
+.home{display:inline-flex; align-items:center; gap:10px; font:700 17px/1 var(--display); text-decoration:none; margin-bottom:auto}
+.home img{display:block; width:30px; height:30px; border-radius:7px}
+.cover .meta{font:600 16px/1.3 var(--display); margin-top:auto}
+
+/* ---- progress rail ---- */
+.rail{position:fixed; left:0; top:0; bottom:0; width:6px; z-index:50}
+.rail i{display:block; width:100%; height:0; background:var(--g)}
+.rail.deep i{background:var(--interference)}
+.rail b{position:absolute; left:16px; font:600 13px/1 var(--display); color:var(--muted);
+  white-space:nowrap; transform:translateY(-50%); opacity:0; transition:opacity .2s}
+.rail.on b{opacity:1}
+@media (max-width:1100px){.rail{display:none}}
+
+/* ---- concept sections ---- */
+section{padding:clamp(64px,10vh,120px) 0 0}
+.bridge{font-size:1.1em; line-height:1.5; color:var(--muted); font-style:italic;
+  max-width:var(--measure); margin:clamp(64px,10vh,120px) auto 0; padding:0 22px}
+.bridge + section{padding-top:30px}
+.chead{margin-bottom:36px}
+.chead h2{font-size:clamp(34px,4.2vw,64px); margin-bottom:20px}
+.oneline{font-size:1.18em; line-height:1.45; margin:0 0 14px}
+.chain{font:500 16px/1.4 var(--display); color:var(--muted); margin:0}
+.chain a{color:var(--ink)}
+
+/* ---- numbers ---- */
+.figs{display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:10px;
+  margin:44px auto; padding:0 22px; max-width:var(--wide)}
+.fig{background:var(--surface-2); padding:22px 22px 24px; border-radius:12px}
+.fig:first-child{background:var(--g); color:var(--on)}
+.fig b{display:block; font:800 clamp(30px,2.9vw,46px)/1 var(--display); font-stretch:80%; letter-spacing:-.02em}
+.fig i{display:block; font:700 16px/1.2 var(--display); margin-top:4px; font-style:normal}
+.fig i:empty{display:none}
+.fig span{display:block; font:500 16px/1.4 var(--display); margin-top:12px}
+
+/* ---- diagrams ---- */
+figure{margin:56px auto; max-width:var(--wide); padding:0 22px}
+figcaption{margin-bottom:20px; max-width:46em}
+figcaption b{display:block; font:800 clamp(22px,2vw,30px)/1.1 var(--display); font-stretch:84%; letter-spacing:-.015em; margin-bottom:8px}
+figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--muted)}
+.plate{border-top:3px solid var(--ink); border-bottom:1px solid var(--line); padding:34px 0 30px; overflow-x:auto}
+/* Below ~470px the diagrams would shrink until their labels overflow their own boxes, so they
+   scroll inside the plate instead. SVG text scales with the plate, so the cap is set high. */
+.plate svg{display:block; width:100%; min-width:420px; max-width:940px; margin:0 auto; height:auto; overflow:visible}
+/* A source chart is a citation, not a themed diagram: it keeps its own baked-in background. */
+.plate.photo{padding:0; border:0}
+.plate.photo img{display:block; width:100%; height:auto; border-radius:12px}
+.d-label{font:500 11px var(--display); fill:color-mix(in oklab,var(--ink) 82%,var(--void)); letter-spacing:.01em}
+.d-num{font:700 12px var(--display); fill:var(--sand)}
+.d-node{font:600 12.5px var(--display); fill:var(--ink)}
+.d-fix{font:700 12.5px var(--display); fill:var(--signal)}
+
+/* ---- analogy ---- */
+.analogy{background:var(--c); color:var(--onc); margin:64px 0; padding:clamp(44px,8vh,90px) 22px}
+.analogy>*{max-width:var(--wide); margin:0 auto; display:block}
+.analogy q{quotes:none; font:700 clamp(27px,3.3vw,52px)/1.12 var(--display); font-stretch:86%; letter-spacing:-.018em; text-wrap:balance}
+.analogy p{margin-top:24px; font-size:1em}
+
+/* ---- practice ---- */
+.do{max-width:var(--wide); margin:56px auto 0; padding:0 22px}
+.do>div{background:var(--g); color:var(--on); padding:clamp(26px,3.4vw,52px); border-radius:16px}
+.do h3{font-size:clamp(28px,2.8vw,42px); margin-bottom:24px}
+.do ul{margin:0; padding:0; list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr)); gap:0 48px}
+.do li{font:500 18px/1.42 var(--display); padding:16px 0 16px 38px; position:relative;
+  border-top:1px solid color-mix(in oklab,var(--on) 40%,var(--g))}
+.tickbox{position:absolute; left:0; top:17px; width:22px; height:22px}
+
+/* ---- source ---- */
+.src{max-width:var(--wide); margin:20px auto 0; padding:0 22px; display:flex; flex-wrap:wrap; gap:2px 0;
+  font:500 12.5px/1.5 var(--display); color:var(--muted)}
+.src::before{content:"Sources"; font-weight:700; margin-right:8px}
+.src a{color:inherit; text-decoration:none}
+.src a:not(:last-child)::after{content:"·"; margin:0 8px}
+.src a:hover{color:var(--ink); text-decoration:underline}
+
+/* ---- closing ---- */
+.close{background:var(--g); color:var(--on); margin-top:clamp(80px,12vh,140px); display:grid; grid-template-columns:.8fr 1.2fr}
+.close>div{padding:clamp(48px,8vw,120px) clamp(28px,5vw,84px)}
+.close h2{font-size:clamp(36px,4.6vw,76px); margin-bottom:24px}
+.close p{font-size:1.12em; max-width:36em; margin:0 0 30px}
+.close .art{max-height:640px}
+.go{display:inline-flex; align-items:center; gap:9px; font:700 17px/1 var(--display); text-decoration:none;
+  padding:14px 20px; border-radius:999px; border:2px solid currentColor; transition:background .2s,color .2s}
+.go svg{width:15px; height:15px}
+.go-read{background:var(--on); color:var(--g); border-color:var(--on)}
+.go-read:hover{background:transparent; color:var(--on)}
+.go-deck:hover{background:var(--on); color:var(--g)}
+.goes{display:flex; flex-wrap:wrap; gap:10px}
+@media (max-width:820px){
+  .cover,.close{grid-template-columns:1fr; min-height:0}
+  .cover .art{height:74vw; order:-1}
+  .close .art{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important; scroll-behavior:auto!important}}
+</style>
+</head>
+<body style="--g:#FF9CC2;--on:#2A0716;--a:#D4213D;--b:#FFF6FA;--c:#4A0B2A;--onc:#FFE3EE">
+<div class="rail" id="rail"><i></i></div>
+<header class="cover"><div><a class="home" href="index.html"><img src="assets/favicon.svg" alt="">Lessons</a>
+<h1>Teach it a job you know, and outlast week two</h1><p class="standfirst">Garry Tan says a markdown file can be an employee. Two things decide whether yours becomes one: which job you pick, and whether you stay until it pays.</p>
+<p class="audience"><strong>For you if:</strong> You are good at your job, do not have to code, and want part of it done for you.</p>
+<p class="meta">Working with agents, 2 concepts</p>
+</div><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><path d="M0 0 H200 A200 200 0 0 1 0 200 Z" fill="var(--c)"/></g><g class="sh" style="--i:1"><path d="M400 200 H200 A200 200 0 0 1 400 0 Z" fill="var(--b)"/></g><g class="sh" style="--i:2"><path d="M400 200 V0 A200 200 0 0 1 600 200 Z" fill="var(--c)"/></g><g class="sh" style="--i:3"><path d="M600 0 H800 A200 200 0 0 1 600 200 Z" fill="var(--b)"/></g><g class="sh" style="--i:4"><path d="M0 400 V200 A200 200 0 0 1 200 400 Z" fill="var(--a)"/></g><g class="sh" style="--i:5"><path d="M200 200 H400 A200 200 0 0 1 200 400 Z" fill="var(--b)"/></g><g class="sh" style="--i:6"><path d="M600 200 V400 A200 200 0 0 1 400 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:7"><path d="M800 400 H600 A200 200 0 0 1 800 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:8"><path d="M200 600 H0 A200 200 0 0 1 200 400 Z" fill="var(--a)"/></g><g class="sh" style="--i:9"><path d="M400 600 H200 A200 200 0 0 1 400 400 Z" fill="var(--b)"/></g><g class="sh" style="--i:10"><path d="M600 400 V600 A200 200 0 0 1 400 400 Z" fill="var(--a)"/></g><g class="sh" style="--i:11"><path d="M600 400 H800 A200 200 0 0 1 600 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:12"><path d="M0 800 V600 A200 200 0 0 1 200 800 Z" fill="var(--a)"/></g><g class="sh" style="--i:13"><path d="M200 800 V600 A200 200 0 0 1 400 800 Z" fill="var(--c)"/></g><g class="sh" style="--i:14"><path d="M400 800 V600 A200 200 0 0 1 600 800 Z" fill="var(--b)"/></g><g class="sh" style="--i:15"><path d="M600 600 H800 A200 200 0 0 1 600 800 Z" fill="var(--c)"/></g></svg></header>
+<main>
+<section id="judgeable-work">
+<div class="wrap"><div class="chead">
+<h2>Pick work you can judge at a glance</h2>
+<p class="oneline">Everyone rents the same models, so start from a job you have done for years, where you can tell good work from bad almost instantly.</p>
+<p class="chain">Concept 1 of 2. Stands on its own.</p>
+</div></div>
+<div class="wrap">
+<p>Garry Tan, Y Combinator's CEO, in a clip Nate Herk plays: the 2x people and the 100x people use the exact same Claude, so the leverage is not in the model but in how you wire the work. Coding is not the gate either: by Tan's account, someone on YC's finance team who is not a programmer collapsed about 100 Excel workbooks into one app.</p>
+<p>What is left is what you know. Tan describes a trend of founders aged 35 to 45 who have been around and know what to build; Tan says 400 of those people can outperform an entire department. Herk draws the general point: AI is new to everyone, but the details you picked up over years on a job are not in the model, so build around those.</p>
+<p>Judging fast matters because your corrections are how the work improves. If you cannot say at a glance what is wrong, you cannot steer the next attempt. This is a different test from <a class="ref" href="brief-and-verify.html#checkable-oracle">Give it a way to check its work</a>: there a machine grades the output and the agent can loop alone; here the grader is your own trained eye, which is what starts the file off.</p>
+<p>To choose the first job, Tan asks one question: what task do you do every week that you hate the most? Following up after a sales call is Herk's example.</p>
+<p>Pricing follows. The hours per result fall as your process improves, so billing hours would pay you less for delivering faster and better work.</p>
+<p>The headline figure needs its limits. Tan says there are companies going from zero to 15 million dollars of annual recurring revenue in about four months with two or three people and a few hundred skill files, without naming them in that clip. Herk says Tan elsewhere names Emergent, with 15 people at that number. Tech Startups reported Emergent passing 15 million about 90 days after launch, alongside a 30 million dollar funding round; that report gives no headcount. It is an outlier, not a forecast for your first job.</p>
+</div>
+<div class="figs">
+<div class="fig"><b>$15M</b><i>ARR</i><span>in about four months with two or three people, says Tan, naming no company</span></div>
+<div class="fig"><b>100</b><i>workbooks</i><span>collapsed into one app by a non-programmer, per Tan</span></div>
+</div>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Ask Claude: “Interview me about my work until you really understand what I'm good at.”</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Then ask for three results a business would pay for monthly, and who would buy each.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Of the three, pick the one you can judge as good or bad almost instantly.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Price the finished result by its value, not by the time it took you.</li>
+</ul></div></div>
+<div class="src"><a href="https://www.youtube.com/watch?v=7act2C9Vwm0" target="_blank" rel="noopener">Nate Herk | AI Automation &middot; Y Combinator CEO Explains: The New Rules of Building a Company &middot; 11:57 &#8599;</a><a href="https://techstartups.com/2025/09/24/emergent-raises-30m-in-series-a-funding-led-by-lightspeed-hits-15m-arr-just-90-days-after-launch/" target="_blank" rel="noopener">Tech Startups &middot; Emergent raises $30M in series A funding led by Lightspeed, hits $15M ARR just 90 days after launch &middot; article &#8599;</a></div>
+</section>
+<p class="bridge">Picking a job you can judge gets you a useful first correction. It does not get you a useful first week.</p>
+<section id="week-two-dip">
+<div class="wrap"><div class="chead">
+<h2>The week-two quit</h2>
+<p class="oneline">An agent setup costs more than it saves at first, and most people stop just before the context and corrections start paying back.</p>
+<p class="chain">Concept 2 of 2. Stands on its own.</p>
+</div></div>
+<div class="wrap">
+<p>Garry Tan's account of the first months: in week one the library is thin, the skills are clumsy and you fix more than you save. By week four the flywheel catches and the agent answers with your context. Most people who try it quit in week two.</p>
+<p>The reason for the shape is that the two things that make it work are both things you accumulate: context written into files and corrections written into skills. On day one there are none, so all you see is the cost of correcting.</p>
+<p>Herk's reading is that a bad first attempt then feels like proof that AI cannot do your job, although Tan says up front that the first one will be bad. The quitting happens at the point where the effort is largest and the return has not yet shown.</p>
+<p>These weeks are Tan's description from experience, not a measured study. Use them as a reason to decide the trial length in advance, not as a promised date.</p>
+</div>
+<div class="figs">
+<div class="fig"><b>Week 2</b><i></i><span>when most people quit</span></div>
+<div class="fig"><b>Week 4</b><i></i><span>when the flywheel catches</span></div>
+<div class="fig"><b>Week 12</b><i></i><span>a dozen skills, and a tool or two others ask to borrow</span></div>
+</div>
+<figure><figcaption><b>Where people leave</b><span>Illustrative shape of Tan's account, not measured data: the cost comes first, and most quit before the curve turns.</span></figcaption><div class="plate"><svg viewBox="0 0 460 224" role="img"
+  aria-label="A curve of net time saved over twelve weeks. It dips below zero, reaches its low around week two where most people quit, crosses back up at week four and climbs steeply to week twelve.">
+  <text x="0" y="14" class="d-label">net time saved</text>
+  <line x1="20" y1="140" x2="450" y2="140" stroke="var(--line)" stroke-dasharray="3 3"/>
+  <path d="M20 140 C40 168 55 180 90 180 C125 180 140 160 165 140 C250 80 340 50 440 30" fill="none" stroke="var(--signal)" stroke-width="2.5"/>
+  <circle cx="90" cy="180" r="5" fill="var(--interference)"/>
+  <circle cx="165" cy="140" r="5" fill="var(--signal)"/>
+  <circle cx="440" cy="30" r="5" fill="var(--signal)"/>
+  <text x="90" y="200" class="d-node" text-anchor="middle">most quit here</text>
+  <text x="90" y="216" class="d-label" text-anchor="middle">week 2</text>
+  <text x="176" y="156" class="d-label">week 4: it catches</text>
+  <text x="440" y="54" class="d-label" text-anchor="end">week 12</text>
+</svg></div></figure>
+<div class="analogy"><q>It's like watching a kid fall off the bike twice and then just deciding that they're never going to be able to ride one.</q><p>Nate Herk. Two falls say nothing about the ceiling, only that practice has just started.</p></div>
+<div class="do"><div><h3>What to do</h3><ul>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Expect the first weeks to cost more time than they save.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Before you start, commit to a trial of at least four weeks.</li>
+<li><svg class="tickbox" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 12.5l4 4 7.5-9" fill="none" stroke="currentColor" stroke-width="3"/></svg>Judge progress by whether the same correction stops coming back, not by hours saved in week one.</li>
+</ul></div></div>
+<div class="src"><a href="https://www.youtube.com/watch?v=7act2C9Vwm0" target="_blank" rel="noopener">Nate Herk | AI Automation &middot; Y Combinator CEO Explains: The New Rules of Building a Company &middot; 11:57 &#8599;</a></div>
+</section>
+<div class="close"><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><path d="M0 0 H200 A200 200 0 0 1 0 200 Z" fill="var(--c)"/></g><g class="sh" style="--i:1"><path d="M400 200 H200 A200 200 0 0 1 400 0 Z" fill="var(--b)"/></g><g class="sh" style="--i:2"><path d="M400 200 V0 A200 200 0 0 1 600 200 Z" fill="var(--c)"/></g><g class="sh" style="--i:3"><path d="M600 0 H800 A200 200 0 0 1 600 200 Z" fill="var(--b)"/></g><g class="sh" style="--i:4"><path d="M0 400 V200 A200 200 0 0 1 200 400 Z" fill="var(--a)"/></g><g class="sh" style="--i:5"><path d="M200 200 H400 A200 200 0 0 1 200 400 Z" fill="var(--b)"/></g><g class="sh" style="--i:6"><path d="M600 200 V400 A200 200 0 0 1 400 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:7"><path d="M800 400 H600 A200 200 0 0 1 800 200 Z" fill="var(--a)"/></g><g class="sh" style="--i:8"><path d="M200 600 H0 A200 200 0 0 1 200 400 Z" fill="var(--a)"/></g><g class="sh" style="--i:9"><path d="M400 600 H200 A200 200 0 0 1 400 400 Z" fill="var(--b)"/></g><g class="sh" style="--i:10"><path d="M600 400 V600 A200 200 0 0 1 400 400 Z" fill="var(--a)"/></g><g class="sh" style="--i:11"><path d="M600 400 H800 A200 200 0 0 1 600 600 Z" fill="var(--a)"/></g><g class="sh" style="--i:12"><path d="M0 800 V600 A200 200 0 0 1 200 800 Z" fill="var(--a)"/></g><g class="sh" style="--i:13"><path d="M200 800 V600 A200 200 0 0 1 400 800 Z" fill="var(--c)"/></g><g class="sh" style="--i:14"><path d="M400 800 V600 A200 200 0 0 1 600 800 Z" fill="var(--b)"/></g><g class="sh" style="--i:15"><path d="M600 600 H800 A200 200 0 0 1 600 800 Z" fill="var(--c)"/></g></svg><div><h2>One job, then the file</h2><p>Take the weekly task you hate that you can also judge at a glance. Do it once with the agent, save every correction into its file, give it a page on each customer, and schedule it only once it has come out right several times in a row.</p><div class="goes"><a class="go go-read" href="first-skill-file-deck.html">Present it <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a><a class="go go-deck" href="index.html">All lessons <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a></div></div></div>
+</main>
+<script>
+(function(){
+  var r=document.getElementById('rail'),f=r.firstElementChild,t=r.lastElementChild;
+  function u(){
+    var h=document.documentElement,
+        m=(h.scrollHeight-h.clientHeight)||1,
+        p=Math.min(1,Math.max(0,(h.scrollTop||document.body.scrollTop)/m));
+    f.style.height=(p*100)+'%';
+    if(t!==f){
+      t.style.top=(4+p*92)+'%';
+      t.textContent=p<0.72?'smart zone':'dumb zone';
+      r.classList.toggle('deep',p>=0.72);
+    }
+    r.classList.toggle('on',p>0.02);
+  }
+  addEventListener('scroll',u,{passive:true}); addEventListener('resize',u); u();
+})();
+</script>
+<script>
+(function(){
+  function u(){
+    Array.prototype.forEach.call(document.querySelectorAll('.plate'),function(p){
+      if(p.scrollWidth>p.clientWidth+1){
+        p.setAttribute('tabindex','0'); p.setAttribute('role','group');
+        p.setAttribute('aria-label','Diagram, scrolls sideways');
+      } else ['tabindex','role','aria-label'].forEach(function(a){ p.removeAttribute(a) });
+    });
+  }
+  addEventListener('resize',u); addEventListener('load',u); u();
+})();
+</script>
+</body>
+</html>

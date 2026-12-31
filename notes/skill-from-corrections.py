@@ -11,8 +11,8 @@ NOTE = {
 
     "skeleton": [
         "Most skills document a process before Claude has ever tried the job.",
-        "Run it without a skill first. Write down only what you had to correct.",
-        "Those corrections are the skill. The rest Claude does anyway.",
+        "Run it without a skill first. Expect a bad first try.",
+        "Your corrections are the skill. The rest Claude does anyway.",
         "In one test, 2 of 9 popular skill packs beat a same-length dummy file.",
         "Run skill vs no skill. Same score means the skill is decoration.",
     ],
@@ -45,6 +45,22 @@ NOTE = {
         " model is out of its depth (Blender, by his account) he does load a third-party pack of"
         " 26 Blender skills and lets the model pick from it per job. So how much a borrowed skill"
         " is worth depends on how weak the model is in that area.",
+        "Garry Tan, as played in Nate Herk's video, describes the same loop: do a business process"
+        " once with the agent, expect the first attempt to be bad, keep saying what to fix, and have"
+        " that turned into the skill. A later failure is a bug fix that stays fixed. Herk adds two"
+        " aids: give one example you loved and one you hated, and have Claude ask questions until it"
+        " is 95% sure it knows what good, bad and a gap look like. Tan's rule is that asking for"
+        " something twice means you have failed.",
+
+        "The finished thing is small. Tan reads one aloud, for meeting notes: pull out the commitment"
+        " made, who made it and the deadline, and if anything contradicts something already believed,"
+        " flag it and do not override. A page of English, which Tan calls an employee.",
+
+        "Tan also offers a test: if a smart intern could follow the file, an agent can run it. That"
+        " can sound like writing everything down, against the advice above. It fits when the test is"
+        " used to find gaps: a place where a newcomer would have to stop and ask is a rule you never"
+        " wrote, not a step the model already gets right.",
+
         "Peter Yang runs the same idea as a team retro: ask Claude to review every thread in a project and suggest skills. Of the three it proposed, Yang leaned toward keeping the test harness, which gets reused often, and maybe the design-to-build one, and passed on the one for drawing pets, which doesn't.",
     ],
 
@@ -54,11 +70,15 @@ NOTE = {
         {"value": "450", "unit": "runs", "label": "in that test, on Opus 5.5"},
     ],
 
-    "analogy": None,
+    "analogy": {
+        "text": "You can't just expect them to jump on and ride it down the street perfectly on their first try.",
+        "note": "Nate Herk's bike method: hold the seat, walk alongside, correct the lean, then let go.",
+    },
 
     "practice": [
-        "Do the job with Claude and no skill first; log every correction you make.",
-        "Write the skill from the corrections only — not from the process.",
+        "Do the job with Claude and no skill first, showing one example you loved and one you hated.",
+        "Write the skill from the corrections only, not from the process; have Claude question you until 95% sure.",
+        "Before closing a chat, have it update the file, then add what a new hire would have to ask.",
         "Build and test it on the model you'll actually run it on.",
         "Run `claude plugin eval` with and without the skill; delete it if the scores match.",
         "Run /skill-doctor to see what each skill costs and how often it fires; cut the unused"
@@ -113,5 +133,7 @@ NOTE = {
             "duration": "12:57",
         },
         {'url': 'https://www.youtube.com/watch?v=qH1I5qr3PD4', 'channel': 'Peter Yang', 'title': 'Learn 95% of Claude Code in 30 Minutes (Updated for Opus 5.6)', 'duration': '29:50'},
+        {"url": "https://www.youtube.com/watch?v=7act2C9Vwm0", "channel": "Nate Herk | AI Automation",
+               "title": "Y Combinator CEO Explains: The New Rules of Building a Company", "duration": "11:57"},
     ],
 }

@@ -14,6 +14,7 @@ NOTE = {
         "/context, /customers, /demos, /routines — the business, not just the code.",
         "claude.md: how to work. roadmap.md: what matters now. review.md: what good looks like.",
         "The project explains itself, so you stop re-explaining it every session.",
+        "Without it, work can sound fine and still be wrong for this customer.",
     ],
 
     "mechanism": [
@@ -34,6 +35,15 @@ NOTE = {
         " the product, the buyer, the pain, the promise, and the current goal in one message, and"
         " let it draft the files and ask clarifying questions for anything that would materially"
         " change the setup.",
+
+        "Nate Herk shows why it matters outside code. A skill can write a good follow-up email and"
+        " not know that this customer was upset last week or was already promised a discount. The fix"
+        " starts small: one folder and one page per customer, with what they care about, what you"
+        " promised and what was said since you last spoke. Garry Tan's GBrain, a free system for this,"
+        " began that way; Tan's own is said to hold about 220,000 pages now. These are files you keep"
+        " on purpose, unlike the self-saved memories in [[agent-memory]]. At scale, Tan says, when a"
+        " founder emails about a crisis, the agent has already pulled every earlier conversation,"
+        " three portfolio companies that hit the same wall and what worked for them.",
     ],
 
     "numbers": [],
@@ -45,6 +55,7 @@ NOTE = {
         " — even a rough first draft beats none.",
         "Put customer language, objections, and notes in a dedicated folder the agent can read,"
         " not just in your head.",
+        "Start with one page per customer: what they care about and what you promised.",
         "State what's explicitly out of scope in roadmap.md — it keeps the agent from padding a"
         " small task with unrequested features.",
     ],
@@ -91,4 +102,8 @@ NOTE = {
         "title": "Claude Code New Features, Explained",
         "duration": "48:10",
     },
+    "also": [
+        {"url": "https://www.youtube.com/watch?v=7act2C9Vwm0", "channel": "Nate Herk | AI Automation",
+               "title": "Y Combinator CEO Explains: The New Rules of Building a Company", "duration": "11:57"},
+    ],
 }

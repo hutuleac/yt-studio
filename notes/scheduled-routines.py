@@ -14,6 +14,7 @@ NOTE = {
         "Start there, not with unsupervised production code.",
         "Morning brief: read customer notes and issues, write one page, don't touch code.",
         "Weekly review: group issues, name the week's highest-leverage fix, don't touch code.",
+        "Schedule a job only after it has come out right several times in a row.",
     ],
 
     "mechanism": [
@@ -42,6 +43,11 @@ NOTE = {
         " between runs. Simon Scrapes runs his whole social-content pipeline this way; his only"
         " step is approving the output. The low-stakes-first rule still applies — what changes"
         " is how much of the loop can run before it reaches you.",
+        "Nate Herk gives the order for any job, not only code: correct it by hand until it is right"
+        " several times in a row, then schedule it, so the follow-ups or the research report are"
+        " written when you wake up. Herk adds a limit: being able to automate something does not mean"
+        " you should. Where customers value the human contact itself, such as Herk's community"
+        " managers, leave the job with a person.",
         "How such a project is organised is its own idea: [[project-coordinator]].",
     ],
 
@@ -61,6 +67,7 @@ NOTE = {
         " writes to, so their output compounds instead of living in isolation.",
         "Trigger routines on events (a new lead, a new to-do), not only on a schedule.",
         "Keep your part to approving the output — that's the step that stays human.",
+        "Do not automate work whose value to the customer is that a person does it.",
     ],
 
     "diagrams": [
@@ -103,5 +110,7 @@ NOTE = {
             "title": "How the Top 1% Use Claude Code Differently",
             "duration": "18:09",
         },
+        {"url": "https://www.youtube.com/watch?v=7act2C9Vwm0", "channel": "Nate Herk | AI Automation",
+               "title": "Y Combinator CEO Explains: The New Rules of Building a Company", "duration": "11:57"},
     ],
 }
