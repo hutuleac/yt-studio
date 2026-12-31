@@ -6,7 +6,7 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <title>The bill is mostly about timing, not brevity</title>
-<meta name="description" content="A rule to &quot;be brief&quot; only trims output tokens. The real 20x swing in your bill comes from something else: did your message land inside the 1-hour cache window, or miss it.">
+<meta name="description" content="A rule to &quot;be brief&quot; only trims output tokens. The price of resending your history swings up to 80x on something else: did your message land inside the 1-hour cache window, or miss it.">
 <style>
 @font-face{font-family:Bricolage; src:url(assets/fonts/bricolage.woff2) format("woff2");
   font-weight:400 800; font-stretch:75% 100%; font-display:swap}
@@ -163,7 +163,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <body style="--g:#FFB722;--on:#231500;--a:#E5432A;--b:#FFFFFF;--c:#173A8F;--onc:#FFF3D6">
 <div class="rail" id="rail"><i></i></div>
 <header class="cover"><div><a class="home" href="index.html"><img src="assets/favicon.svg" alt="">Lessons</a>
-<h1>The bill is mostly about timing, not brevity</h1><p class="standfirst">A rule to "be brief" only trims output tokens. The real 20x swing in your bill comes from something else: did your message land inside the 1-hour cache window, or miss it.</p>
+<h1>The bill is mostly about timing, not brevity</h1><p class="standfirst">A rule to "be brief" only trims output tokens. The price of resending your history swings up to 80x on something else: did your message land inside the 1-hour cache window, or miss it.</p>
 <p class="audience"><strong>For you if:</strong> You use Claude Code or a similar agent, and your usage cost has spiked without a clear reason: a long idle gap, a model switch, or a long session that suddenly gets expensive.</p>
 <p class="meta">Token economics, 4 concepts</p>
 </div><svg class="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="360" cy="370" r="320" fill="var(--c)"/></g><g class="sh" style="--i:1"><path d="M360 370 V50 A320 320 0 0 1 680 370 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M360 370 H680 A320 320 0 0 1 586 596 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M360 370 V130" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:4"><path d="M360 370 L530 490" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:5"><circle cx="360" cy="370" r="40" fill="var(--g)"/></g><g class="sh" style="--i:6"><rect x="560" y="700" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:7"><rect x="560" y="648" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:8"><rect x="560" y="596" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:9"><rect x="560" y="544" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:10"><rect x="560" y="492" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:11"><rect x="560" y="440" width="220" height="42" rx="21" fill="var(--b)"/></g></svg></header>
@@ -177,16 +177,16 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 <div class="wrap">
 <p>A follow-on message never sends only its own text. Ask a short question after an earlier exchange, and Anthropic still receives that earlier exchange too, because the model needs the full history to answer. Left alone, this grows every turn until a long conversation resends tens or hundreds of thousands of tokens on each message.</p>
 <p>Caching exists so that history is not reprocessed at full cost each time. The first time a stretch of conversation is sent, Claude's infrastructure does real work: it computes how each token relates to the ones before it, then stores that result. That stored result is the cache. A cache write pays for this extra compute and storage, which is why it costs more than a normal input token. A cache read skips the computation — Claude reuses the stored result — so it costs a fraction of the price.</p>
-<p>A subscription plan, which is what Claude Code runs on, writes every cache at a 1-hour hold. The Anthropic API also offers a 5-minute cache, priced lower at write time for callers who send requests close together and don't need the longer hold: 1.25x the base rate, against 2x for the 1-hour option. Once written, a hit on either cache costs about a tenth of the base input price — the read saving is the same either way, only the write price and the hold time differ.</p>
-<p>None of this holds forever. The cache expires after 1 hour of no activity, and the clock resets on every message sent, so an active back-and-forth stays cheap indefinitely. Per Anthropic's documentation, switching model, changing effort level, toggling fast mode, connecting or disconnecting an MCP server, enabling a plugin, denying a tool call, compacting, or upgrading the CLI all end the cache immediately. Walk away for over an hour on a 500,000-token conversation, and the next message jumps from about 50 cents (cache read) to about $10 (cache write) for the same history.</p>
+<p>A subscription plan, which is what Claude Code runs on, writes every cache at a 1-hour hold. The Anthropic API also offers a 5-minute cache, priced lower at write time for callers who send requests close together and don't need the longer hold: 1.25x the base rate, against 2x for the 1-hour option. Once written, a hit on either cache costs a small fraction of the base input price, from 0.025x on Claude Fable 5.2 to 0.1x on some other models. The read price is the same either way, only the write price and the hold time differ.</p>
+<p>None of this holds forever. The cache expires after 1 hour of no activity, and the clock resets on every message sent, so an active back-and-forth stays cheap indefinitely. Per Anthropic's documentation, switching model, changing effort level, toggling fast mode, connecting or disconnecting an MCP server, enabling a plugin, denying a tool call, compacting, or upgrading the CLI all end the cache immediately. Walk away for over an hour on a 500,000-token conversation, and the next message jumps from about 10 cents (cache read) to about $8 (cache write) for the same history.</p>
 <p>Switching to a cheaper model is not the only way to save tokens on a simple question, and it's the one that costs you the cache. Asking the same model to 'give me a quick answer' tells it to skip deep reasoning for that turn without touching the model, effort level, or anything else on the list above that resets the cache — so the answer comes back fast and the expensive history stays warm for the next real turn.</p>
 </div>
 <div class="figs">
-<div class="fig"><b>$10</b><i>per million tokens</i><span>base input price (Claude Fable 5)</span></div>
-<div class="fig"><b>$12.50</b><i>per million tokens</i><span>5-minute cache write, 1.25x base — API only</span></div>
-<div class="fig"><b>$20</b><i>per million tokens</i><span>1-hour cache write, 2x base — Claude Code default</span></div>
-<div class="fig"><b>$1</b><i>per million tokens</i><span>cache read, 0.1x base — 20x cheaper than the 1-hour write</span></div>
-<div class="fig"><b>~$0.50 vs ~$10</b><i>next message, 500k-token chat</i><span>cache read vs. cache write, same history</span></div>
+<div class="fig"><b>$8</b><i>per million tokens</i><span>base input price (Claude Fable 5.2)</span></div>
+<div class="fig"><b>$10</b><i>per million tokens</i><span>5-minute cache write, 1.25x base — API only</span></div>
+<div class="fig"><b>$16</b><i>per million tokens</i><span>1-hour cache write, 2x base — Claude Code default</span></div>
+<div class="fig"><b>$0.20</b><i>per million tokens</i><span>cache read, 0.025x base — 80x cheaper than the 1-hour write</span></div>
+<div class="fig"><b>~$0.10 vs ~$8</b><i>next message, 500k-token chat</i><span>cache read vs. cache write, same history</span></div>
 </div>
 <figure><figcaption><b>Every message resends the history</b><span>Message 2 is not 6 tokens. It is message 1's 9 tokens plus the new 6.</span></figcaption><div class="plate"><svg viewBox="0 0 480 190" role="img"
   aria-label="Two stacked message rows. Message 1 sends 5 input and 4 output tokens. Message 2 must resend all 9 of those tokens plus its own 6 new input tokens, for 15 tokens actually sent.">
@@ -236,29 +236,29 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
   </defs>
 
   <text x="0" y="176" class="d-label">write: pay once, 1.25x&#8211;2x base</text>
-  <text x="0" y="196" class="d-label">read: pay each time, 0.1x base</text>
+  <text x="0" y="196" class="d-label">read: pay each time, 0.025x&#8211;0.1x base</text>
 </svg></div></figure>
-<figure><figcaption><b>Four prices for the same tokens</b><span>Claude Fable 5 rates. Read is the cheapest way to move a token through the model twice.</span></figcaption><div class="plate"><svg viewBox="0 0 460 230" role="img"
-  aria-label="Bar chart of four token prices per million on Claude Fable 5: cache read at 1 dollar, base input at 10 dollars, 5-minute cache write at 12.50 dollars, and 1-hour cache write at 20 dollars.">
+<figure><figcaption><b>Four prices for the same tokens</b><span>Claude Fable 5.2 rates, checked 31 Dec 2026. Read is the cheapest way to move a token through the model twice.</span></figcaption><div class="plate"><svg viewBox="0 0 460 230" role="img"
+  aria-label="Bar chart of four token prices per million on Claude Fable 5.2: cache read at 20 cents, base input at 8 dollars, 5-minute cache write at 10 dollars, and 1-hour cache write at 16 dollars.">
   <line x1="10" y1="180" x2="450" y2="180" stroke="var(--line)" stroke-width="1"/>
 
-  <rect x="30" y="170" width="34" height="10" fill="var(--signal)"/>
-  <text x="47" y="150" class="d-num" text-anchor="middle">$1</text>
+  <rect x="30" y="178" width="34" height="2" fill="var(--signal)"/>
+  <text x="47" y="168" class="d-num" text-anchor="middle">$0.20</text>
   <text x="47" y="200" class="d-label" text-anchor="middle">read</text>
 
   <rect x="130" y="100" width="34" height="80" fill="var(--surface-2)" stroke="var(--line)"/>
-  <text x="147" y="90" class="d-num" text-anchor="middle">$10</text>
+  <text x="147" y="90" class="d-num" text-anchor="middle">$8</text>
   <text x="147" y="200" class="d-label" text-anchor="middle">base</text>
 
   <rect x="230" y="80" width="34" height="100" fill="var(--sand)" opacity="0.65"/>
-  <text x="247" y="70" class="d-num" text-anchor="middle">$12.50</text>
+  <text x="247" y="70" class="d-num" text-anchor="middle">$10</text>
   <text x="247" y="200" class="d-label" text-anchor="middle">5-min write</text>
 
   <rect x="330" y="20" width="34" height="160" fill="var(--interference)"/>
-  <text x="347" y="10" class="d-num" text-anchor="middle">$20</text>
+  <text x="347" y="10" class="d-num" text-anchor="middle">$16</text>
   <text x="347" y="200" class="d-label" text-anchor="middle">1-hour write</text>
 
-  <text x="10" y="222" class="d-fix">read is 20x cheaper than a 1-hour write, same tokens</text>
+  <text x="10" y="222" class="d-fix">read is 80x cheaper than a 1-hour write, same tokens</text>
 </svg></div></figure>
 <div class="analogy"><q>"I want you to think of the message cache as simply a document that Claude has in front of it that has your entire conversation up until that point."</q><p>A physical object with a shelf life, not invisible magic — it makes the expiry intuitive: the document gets taken away, not silently forgotten.</p></div>
 <div class="do"><div><h3>What to do</h3><ul>
@@ -411,7 +411,7 @@ figcaption span{display:block; font:500 17px/1.45 var(--display); color:var(--mu
 </ul></div></div>
 <div class="src"><a href="https://www.youtube.com/watch?v=V0XbuApxlhg" target="_blank" rel="noopener">Chase AI &middot; You're Paying Anthropic 20x MORE Than You Need To &middot; 18:59 &#8599;</a></div>
 </section>
-<div class="close"><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="360" cy="370" r="320" fill="var(--c)"/></g><g class="sh" style="--i:1"><path d="M360 370 V50 A320 320 0 0 1 680 370 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M360 370 H680 A320 320 0 0 1 586 596 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M360 370 V130" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:4"><path d="M360 370 L530 490" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:5"><circle cx="360" cy="370" r="40" fill="var(--g)"/></g><g class="sh" style="--i:6"><rect x="560" y="700" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:7"><rect x="560" y="648" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:8"><rect x="560" y="596" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:9"><rect x="560" y="544" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:10"><rect x="560" y="492" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:11"><rect x="560" y="440" width="220" height="42" rx="21" fill="var(--b)"/></g></svg><div><h2>Timing beats trimming</h2><p>A "be brief" rule only trims output tokens, a small line item. Prompt caching sets the price of your whole input history, and it swings 20x on timing alone: inside the hour, or outside it. Keep the cache warm while you work. Have a plan for when it is gone. Send cheap steps to a cheap model.</p><div class="goes"><a class="go go-read" href="token-economics-deck.html">Present it <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a><a class="go go-deck" href="index.html">All lessons <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a></div></div></div>
+<div class="close"><svg class="art" viewBox="380 360 420 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="sh" style="--i:0"><circle cx="360" cy="370" r="320" fill="var(--c)"/></g><g class="sh" style="--i:1"><path d="M360 370 V50 A320 320 0 0 1 680 370 Z" fill="var(--a)"/></g><g class="sh" style="--i:2"><path d="M360 370 H680 A320 320 0 0 1 586 596 Z" fill="var(--b)"/></g><g class="sh" style="--i:3"><path d="M360 370 V130" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:4"><path d="M360 370 L530 490" fill="none" stroke="var(--g)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/></g><g class="sh" style="--i:5"><circle cx="360" cy="370" r="40" fill="var(--g)"/></g><g class="sh" style="--i:6"><rect x="560" y="700" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:7"><rect x="560" y="648" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:8"><rect x="560" y="596" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:9"><rect x="560" y="544" width="220" height="42" rx="21" fill="var(--b)"/></g><g class="sh" style="--i:10"><rect x="560" y="492" width="220" height="42" rx="21" fill="var(--a)"/></g><g class="sh" style="--i:11"><rect x="560" y="440" width="220" height="42" rx="21" fill="var(--b)"/></g></svg><div><h2>Timing beats trimming</h2><p>A "be brief" rule only trims output tokens, a small line item. Prompt caching sets the price of your whole input history, and on Claude Fable 5.2 it swings 80x on timing alone: inside the hour, or outside it. Keep the cache warm while you work. Have a plan for when it is gone. Send cheap steps to a cheap model.</p><div class="goes"><a class="go go-read" href="token-economics-deck.html">Present it <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2 14 8 3.5 14z" fill="currentColor"/></svg></a><a class="go go-deck" href="index.html">All lessons <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a></div></div></div>
 </main>
 <script>
 (function(){

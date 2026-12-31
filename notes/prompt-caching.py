@@ -32,8 +32,9 @@ NOTE = {
         " hold. The Anthropic API also offers a 5-minute cache, priced lower at write time for"
         " callers who send requests close together and don't need the longer hold: 1.25x the"
         " base rate, against 2x for the 1-hour option. Once written, a hit on either cache costs"
-        " about a tenth of the base input price — the read saving is the same either way, only"
-        " the write price and the hold time differ.",
+        " a small fraction of the base input price, from 0.025x on Claude Fable 5.2 to 0.1x on"
+        " some other models. The read price is the same either way, only the write price and"
+        " the hold time differ.",
 
         "None of this holds forever. The cache expires after 1 hour of no activity, and the"
         " clock resets on every message sent, so an active back-and-forth stays cheap"
@@ -41,7 +42,7 @@ NOTE = {
         " toggling fast mode, connecting or disconnecting an MCP server, enabling a plugin,"
         " denying a tool call, compacting, or upgrading the CLI all end the cache immediately."
         " Walk away for over an hour on a 500,000-token conversation, and the next message jumps"
-        " from about 50 cents (cache read) to about $10 (cache write) for the same history.",
+        " from about 10 cents (cache read) to about $8 (cache write) for the same history.",
 
         "Switching to a cheaper model is not the only way to save tokens on a simple question,"
         " and it's the one that costs you the cache. Asking the same model to 'give me a quick"
@@ -51,11 +52,11 @@ NOTE = {
     ],
 
     "numbers": [
-        {"value": "$10", "unit": "per million tokens", "label": "base input price (Claude Fable 5)"},
-        {"value": "$12.50", "unit": "per million tokens", "label": "5-minute cache write, 1.25x base — API only"},
-        {"value": "$20", "unit": "per million tokens", "label": "1-hour cache write, 2x base — Claude Code default"},
-        {"value": "$1", "unit": "per million tokens", "label": "cache read, 0.1x base — 20x cheaper than the 1-hour write"},
-        {"value": "~$0.50 vs ~$10", "unit": "next message, 500k-token chat", "label": "cache read vs. cache write, same history"},
+        {"value": "$8", "unit": "per million tokens", "label": "base input price (Claude Fable 5.2)"},
+        {"value": "$10", "unit": "per million tokens", "label": "5-minute cache write, 1.25x base — API only"},
+        {"value": "$16", "unit": "per million tokens", "label": "1-hour cache write, 2x base — Claude Code default"},
+        {"value": "$0.20", "unit": "per million tokens", "label": "cache read, 0.025x base — 80x cheaper than the 1-hour write"},
+        {"value": "~$0.10 vs ~$8", "unit": "next message, 500k-token chat", "label": "cache read vs. cache write, same history"},
     ],
 
     "analogy": {
@@ -131,34 +132,34 @@ NOTE = {
   </defs>
 
   <text x="0" y="176" class="d-label">write: pay once, 1.25x&#8211;2x base</text>
-  <text x="0" y="196" class="d-label">read: pay each time, 0.1x base</text>
+  <text x="0" y="196" class="d-label">read: pay each time, 0.025x&#8211;0.1x base</text>
 </svg>''',
         },
         {
             "title": "Four prices for the same tokens",
-            "caption": "Claude Fable 5 rates. Read is the cheapest way to move a token through"
-                       " the model twice.",
+            "caption": "Claude Fable 5.2 rates, checked 31 Dec 2026. Read is the cheapest way to move"
+                       " a token through the model twice.",
             "svg": '''<svg viewBox="0 0 460 230" role="img"
-  aria-label="Bar chart of four token prices per million on Claude Fable 5: cache read at 1 dollar, base input at 10 dollars, 5-minute cache write at 12.50 dollars, and 1-hour cache write at 20 dollars.">
+  aria-label="Bar chart of four token prices per million on Claude Fable 5.2: cache read at 20 cents, base input at 8 dollars, 5-minute cache write at 10 dollars, and 1-hour cache write at 16 dollars.">
   <line x1="10" y1="180" x2="450" y2="180" stroke="var(--line)" stroke-width="1"/>
 
-  <rect x="30" y="170" width="34" height="10" fill="var(--signal)"/>
-  <text x="47" y="150" class="d-num" text-anchor="middle">$1</text>
+  <rect x="30" y="178" width="34" height="2" fill="var(--signal)"/>
+  <text x="47" y="168" class="d-num" text-anchor="middle">$0.20</text>
   <text x="47" y="200" class="d-label" text-anchor="middle">read</text>
 
   <rect x="130" y="100" width="34" height="80" fill="var(--surface-2)" stroke="var(--line)"/>
-  <text x="147" y="90" class="d-num" text-anchor="middle">$10</text>
+  <text x="147" y="90" class="d-num" text-anchor="middle">$8</text>
   <text x="147" y="200" class="d-label" text-anchor="middle">base</text>
 
   <rect x="230" y="80" width="34" height="100" fill="var(--sand)" opacity="0.65"/>
-  <text x="247" y="70" class="d-num" text-anchor="middle">$12.50</text>
+  <text x="247" y="70" class="d-num" text-anchor="middle">$10</text>
   <text x="247" y="200" class="d-label" text-anchor="middle">5-min write</text>
 
   <rect x="330" y="20" width="34" height="160" fill="var(--interference)"/>
-  <text x="347" y="10" class="d-num" text-anchor="middle">$20</text>
+  <text x="347" y="10" class="d-num" text-anchor="middle">$16</text>
   <text x="347" y="200" class="d-label" text-anchor="middle">1-hour write</text>
 
-  <text x="10" y="222" class="d-fix">read is 20x cheaper than a 1-hour write, same tokens</text>
+  <text x="10" y="222" class="d-fix">read is 80x cheaper than a 1-hour write, same tokens</text>
 </svg>''',
         },
     ],
