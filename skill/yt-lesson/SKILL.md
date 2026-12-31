@@ -291,7 +291,7 @@ Checklist:
   screen, not sit as a narrow strip in a sea of margin — see the Gotchas entry on `--measure`
   and `--wide` below if a new note looks stranded on a wide monitor.
 
-Then commit and push. Repo conventions: no `Co-Authored-By` trailer, transcripts archived under
+Then commit and push. Repo conventions: transcripts archived under
 `source-data/<lesson-id>/`, repo root gains only the built `.html` and `index.html`.
 
 ## Gotchas

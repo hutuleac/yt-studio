@@ -150,6 +150,5 @@ different parent sections (it resets per parent). Tag them first —
 `$B screenshot out.png --selector "#fig-N"`.
 
 ## Git conventions
-- **Never add a `Co-Authored-By: Claude...` trailer** to commits in this repo.
 - Commit and push after each lesson or batch of notes unless told otherwise.
 - `__pycache__/`, `*.pyc`, `.DS_Store` are gitignored.
