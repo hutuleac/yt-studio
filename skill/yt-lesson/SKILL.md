@@ -52,6 +52,19 @@ Many videos now carry English auto-captions only as `en-orig` while the `en` tra
 `ingest.py` tries each track in its own call, so a "no English captions" skip is now real. Before
 reaching for `local-whisper`, re-run once — a 429 is transient.
 
+**YouTube's bot block.** `ingest.py` reports "Sign in to confirm you're not a bot" as "no metadata
+(private, removed, or region-locked)". Check with a bare `yt-dlp` call. `ingest.py` has no cookie
+option, and `--cookies-from-browser chrome` signs requests as the owner, so ask first. If they
+agree, fetch only the captions:
+
+```bash
+yt-dlp --cookies-from-browser chrome --ignore-no-formats-error --skip-download \
+  --write-auto-subs --sub-langs en-orig -o '%(id)s' '<url>'
+```
+
+`clean_transcript.py` can leave word-timing tags and repeated lines in these `.vtt` files. Read
+the output before archiving it, and strip the `<...>` tags and duplicate lines if they are there.
+
 ### 2. Read the transcript and find the ONE concept
 
 A short is 200-400 words. It carries one idea, sometimes with one supporting mechanism. Do not
@@ -108,7 +121,8 @@ Copy `<skill-folder>/NOTE_TEMPLATE.py` to `notes/<concept-id>.py`. Fields:
 
 Prose fields render three inline marks: `` `code` ``, `*emphasis*`, and `[[note-id]]`, which
 becomes the referenced concept's name, linked to wherever that note is taught. The build fails on
-a `[[...]]` that isn't a real note.
+a `[[...]]` that isn't a real note. A lesson's `closing` does not render `[[...]]`: it shows
+the brackets, so name the concept in plain words there.
 
 **`skeleton` and `mechanism` are the same content at two levels of detail**, not two drafts. The
 deck uses `skeleton` alone; the page uses both. Writing prose into `skeleton` breaks the deck —
