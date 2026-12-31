@@ -16,13 +16,14 @@ numbers, and no duplicate consecutive lines.
 """
 
 import argparse
+import html
 import os
 import re
 import sys
 
 TIMESTAMP_RE = re.compile(r"^\d{2}:\d{2}:\d{2}[.,]\d{3}\s*-->.*$")
 INDEX_RE = re.compile(r"^\d+$")
-TAG_RE = re.compile(r"</?[a-zA-Z][^>]*>")  # inline vtt tags like <c> or <00:00:01.234>
+TAG_RE = re.compile(r"</?[a-zA-Z0-9][^>]*>")  # inline vtt tags like <c> or <00:00:01.234>
 VTT_HEADER_RE = re.compile(r"^(WEBVTT|Kind:|Language:).*$", re.IGNORECASE)
 
 
@@ -39,7 +40,7 @@ def clean_lines(raw_text):
             continue
         if VTT_HEADER_RE.match(s):
             continue
-        s = TAG_RE.sub("", s).strip()
+        s = html.unescape(TAG_RE.sub("", s)).strip()
         if not s:
             continue
         kept.append(s)

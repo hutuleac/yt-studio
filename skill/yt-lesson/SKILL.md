@@ -52,18 +52,8 @@ Many videos now carry English auto-captions only as `en-orig` while the `en` tra
 `ingest.py` tries each track in its own call, so a "no English captions" skip is now real. Before
 reaching for `local-whisper`, re-run once — a 429 is transient.
 
-**YouTube's bot block.** `ingest.py` reports "Sign in to confirm you're not a bot" as "no metadata
-(private, removed, or region-locked)". Check with a bare `yt-dlp` call. `ingest.py` has no cookie
-option, and `--cookies-from-browser chrome` signs requests as the owner, so ask first. If they
-agree, fetch only the captions:
-
-```bash
-yt-dlp --cookies-from-browser chrome --ignore-no-formats-error --skip-download \
-  --write-auto-subs --sub-langs en-orig -o '%(id)s' '<url>'
-```
-
-`clean_transcript.py` can leave word-timing tags and repeated lines in these `.vtt` files. Read
-the output before archiving it, and strip the `<...>` tags and duplicate lines if they are there.
+**YouTube's bot block** ("Sign in to confirm you're not a bot"). Rerun with
+`--cookies-from-browser chrome`. That signs the requests as the owner, so ask first.
 
 ### 2. Read the transcript and find the ONE concept
 
