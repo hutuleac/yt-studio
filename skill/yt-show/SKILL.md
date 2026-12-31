@@ -87,5 +87,5 @@ Then in a real browser, on the built file served over http:
 3. Look at one scene mid-motion, one in the other colour mode, and one at 390 px wide.
 4. Compare every figure on screen with the fact list.
 
-Controls: arrows or space step, F full screen, O all scenes, P plays by itself, N notes, D light or dark.
+Controls: arrows or space step (dots bottom left fill once per step, so you see what is left before the scene changes), F full screen, O all scenes, P plays by itself, N notes, D light or dark.
 Print gives one scene per page.

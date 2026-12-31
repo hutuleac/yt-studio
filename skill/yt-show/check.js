@@ -12,6 +12,8 @@ export default async function () {
     for (let b = 0; b <= deck.last(s); b++) {
       beats++;
       deck.set(n, b);
+      const dots = [...document.querySelectorAll('.dots i')], full = dots.filter(d => d.classList.contains('on')).length;
+      if (dots.length !== deck.last(s) || full !== b) add(`scene ${n + 1} beat ${b}: progress shows ${full} of ${dots.length}`);
       s.classList.add('instant');
       const m = svg.getScreenCTM().inverse();
       const box = el => {

@@ -47,6 +47,9 @@
   function status(){
     out.textContent=(i+1)+' / '+scenes.length;
     var beats=last(scenes[i])+1;
+    // One dot per press the scene still has in it, filled as they are used: all full means the next press leaves.
+    if(dots.children.length!==beats-1) dots.innerHTML=new Array(beats).join('<i></i>');
+    [].forEach.call(dots.children,function(d,j){ d.classList.toggle('on',j<k) });
     bar.style.transform='scaleX('+((i+(k+1)/beats)/scenes.length)+')';
     if(live.textContent!==scenes[i].dataset.title) live.textContent=scenes[i].dataset.title;
     try{ history.replaceState(null,'','#'+(i+1)) }catch(e){}
@@ -79,8 +82,9 @@
   function full(){ if(document.fullscreenElement) document.exitFullscreen(); else if(root.requestFullscreen) root.requestFullscreen() }
   function press(act,on){ var b=hud.querySelector('[data-act='+act+']'); if(b) b.setAttribute('aria-pressed',on) }
 
-  var hud=document.createElement('nav'), bar=document.createElement('div'), live=document.createElement('div'), out;
+  var hud=document.createElement('nav'), bar=document.createElement('div'), live=document.createElement('div'), dots=document.createElement('div'), out;
   hud.className='hud'; hud.setAttribute('aria-label','Presentation'); bar.className='bar'; live.className='sr'; live.setAttribute('aria-live','polite');
+  dots.className='dots'; dots.setAttribute('aria-hidden','true');
   function button(act,label,d){ return '<button type="button" data-act="'+act+'" aria-label="'+label+'" title="'+label+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg></button>' }
   hud.innerHTML='<a href="index.html" aria-label="All presentations" title="All presentations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg></a>'
     +button('prev','Back (left arrow)','M15 5l-7 7 7 7')+'<output></output>'+button('next','Next (right arrow)','M9 5l7 7-7 7')
@@ -88,7 +92,7 @@
     +button('notes','Notes (N)','M4 6h16M4 12h16M4 18h9')+button('theme','Light or dark (D)','M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z')
     +button('full','Full screen (F)','M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5');
   out=hud.querySelector('output');
-  document.body.append(bar,hud,live);
+  document.body.append(bar,dots,hud,live);
   var acts={prev:function(){play(false);prev()},next:function(){play(false);next()},play:function(){play(!playing)},overview:function(){overview(!inOverview())},notes:notes,theme:flip,full:full};
   hud.addEventListener('click',function(e){ var b=e.target.closest('[data-act]'); if(b) acts[b.dataset.act]() });
 

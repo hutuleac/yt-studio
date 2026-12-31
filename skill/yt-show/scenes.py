@@ -489,8 +489,7 @@ def steps(items, say, note=""):
             s += fx("pop", rect(90, 480, 260, 260, "b", 26) + icon(art[1], 220, 610, 2.6, "onb", 4), b, .5)
         s = fx("fade", s, b, .1, out)
         svg += s
-    dots = "".join(circle(98 + i * 46, 830, 11, "sand") + fx("pop", circle(98 + i * 46, 830, 11, "a"), i, .1) for i in range(len(items)))
-    return scene(svg + dots + (fx("fade", text(1510, 842, note, 28, fill="soft", anchor="end"), 0, .7) if note else ""), say, items[0][0])
+    return scene(svg + (fx("fade", text(1510, 842, note, 28, fill="soft", anchor="end"), 0, .7) if note else ""), say, items[0][0])
 
 
 def locks(head, items, say, note=""):

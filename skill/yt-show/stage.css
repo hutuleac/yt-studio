@@ -75,6 +75,10 @@ body{margin:0;font:500 20px/1.5 Geist,system-ui,sans-serif}
 .hud output{font-size:15px;min-width:62px;text-align:center;font-variant-numeric:tabular-nums}
 .bar{position:fixed;left:0;bottom:0;height:5px;width:100%;background:var(--a);transform-origin:left;transition:transform .4s cubic-bezier(.16,1,.3,1);z-index:4}
 .overview .bar{display:none}
+.dots{position:fixed;left:18px;bottom:18px;z-index:4;display:flex;gap:9px;pointer-events:none}
+.dots i{width:13px;height:13px;border-radius:50%;border:2px solid var(--a)}
+.dots i.on{background:var(--a)}
+.overview .dots{display:none}
 :focus-visible{outline:4px solid var(--b);outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
@@ -88,6 +92,7 @@ body{margin:0;font:500 20px/1.5 Geist,system-ui,sans-serif}
   .js:not(.overview) .scene>svg{flex:none;height:auto;margin-top:max(5vh,20px)}
   .js:not(.overview) .say{display:block;border:0;padding:max(6vh,44px) 24px 110px;overflow:auto;flex:1;min-height:0}
   .hud{left:14px;justify-content:space-between}
+  .dots{left:0;right:0;bottom:78px;justify-content:center}
   .hud output{min-width:48px}
   .hud [data-act=full],.hud [data-act=notes]{display:none}
 }
@@ -99,7 +104,7 @@ body{margin:0;font:500 20px/1.5 Geist,system-ui,sans-serif}
 }
 @media print{
   @page{size:16in 9in;margin:0}
-  .hud,.bar,.sr,.say,.js:not(.overview) .say{display:none!important}
+  .hud,.bar,.dots,.sr,.say,.js:not(.overview) .say{display:none!important}
   html.js:not(.overview) body{height:auto;overflow:visible}
   html.js:not(.overview) .scene{display:block;position:relative;height:8.98in;break-after:page;break-inside:avoid}
   html.js:not(.overview) .scene:last-child{break-after:auto}
