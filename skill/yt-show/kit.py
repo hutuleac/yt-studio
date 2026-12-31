@@ -59,12 +59,13 @@ def fx(kind, svg, b=0, d=0, out=None, t=None):
     return f'<g class="fx {kind}" data-b="{b}"{o} style="--d:{round(d, 2)}s{dur}">{svg}</g>'
 
 
-def mv(svg, stops, t=.9, d=0):
+def mv(svg, stops, t=.9, d=0, clock=False):
+    """clock=True: travel on a counter's curve, for a drawing that must keep step with a number."""
     css = {}
     for b, p in stops.items():
         x, y, rot, sc = (tuple(p) + (0, 1)[len(p) - 2:]) if len(p) < 4 else p
         css[b] = f"translate({x}px,{y}px) rotate({rot}deg) scale({sc})"
-    return (f'<g class="mv" data-mv="{esc(json.dumps(css))}" '
+    return (f'<g class="mv{" clock" if clock else ""}" data-mv="{esc(json.dumps(css))}" '
             f'style="transform:{css[min(css)]};--t:{t}s;--d:{d}s">{svg}</g>')
 
 

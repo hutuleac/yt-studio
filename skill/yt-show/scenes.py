@@ -112,7 +112,7 @@ def bars(head, items, say, suf="", dec=0, note="", hot=0):
     for i, (lb, v) in enumerate(items):
         y, w = y0 + i * step, max(6, 860 * v / top)
         svg += text(430, y + h * .5 + 13, lb, fit(lb, 330, 38), anchor="end") + rect(460, y, 860, h, "sand", 8)
-        svg += fx("growx", rect(460, y, w, h, "a" if i == hot else "b", 8), 0, .4 + i * .18, t=1.4)
+        svg += fx("growx clock", rect(460, y, w, h, "a" if i == hot else "b", 8), 0, .4 + i * .18, t=1.4)
         size = min(50, round(165 / (len(f"{v:,.{dec}f}{suf}") * .54)))
         svg += count(1345, y + h * .5 + 17, {0: v}, size, fill="a" if i == hot else "ink", suf=suf, dec=dec, dur=1.4, d=.4 + i * .18)
     return scene(svg + foot(note), say, _title(head))
@@ -125,7 +125,7 @@ def gauges(head, items, say, note=""):
     for i, (lb, v, tone) in enumerate(items):
         y, c = 300 + i * (420 / len(items)), "ok" if tone == "ok" else "a"
         svg += text(890, y, lb, 40) + count(1510, y, {0: v}, 44, "sans", c, "end", suf="%", d=.4 + i * .2, dur=1.4)
-        svg += rect(890, y + 24, 620, 48, "sand", 8) + fx("growx", rect(890, y + 24, max(6, 6.2 * v), 48, c, 8), 0, .4 + i * .2, t=1.4)
+        svg += rect(890, y + 24, 620, 48, "sand", 8) + fx("growx clock", rect(890, y + 24, max(6, 6.2 * v), 48, c, 8), 0, .4 + i * .2, t=1.4)
     return scene(svg + foot(note), say, _title(head))
 
 
@@ -231,15 +231,15 @@ def versus(left, right, rows, say, note=""):
 
 
 def pick(head, yes, no, say, note="", flag="flag"):
-    """Two approaches, one crossed out. yes/no: (title, [points])."""
+    """Two approaches, the second marked with a cross. yes/no: (title, [points])."""
     svg = heads(head) + fx("left", rect(90, 220, 690, 570, "b", 12) + text(140, 320, yes[0], 84, "serif", "onb"), 0, .2)
-    svg += fx("right", rect(820, 220, 690, 570, "sand", 12) + text(870, 320, no[0], 84, "serif"), 0, .4)
+    svg += fx("right", rect(820, 220, 690, 570, "sand", 12) + text(870, 320, no[0], fit(no[0], 500, 84, "serif"), "serif"), 0, .4)
     for i, p in enumerate(yes[1]):
         svg += fx("left", icon("check", 164, 407 + i * 78, .6, "onb", 8) + text(204, 420 + i * 78, p, fit(p, 520, 40), fill="onb"), 0, .7 + i * .15)
     for i, p in enumerate(no[1]):
         svg += fx("left", rect(870, 385 + i * 78, 46, 46, "card", 8) + text(893, 420 + i * 78, str(i + 1), 28, anchor="middle") + text(940, 420 + i * 78, p, fit(p, 530, 40)), 0, .8 + i * .15)
-    svg += fx("draw", path("M856 760L1474 250", "a", 22, draw=True), 1, 0, t=.6)
-    svg += fx("drop", pip(620, 790, 1.05, "onb", arm="up"), 1, .5)
+    svg += fx("pop", tick(1440, 292, 40, False), 1, 0)
+    svg += fx("drop", pip(668, 790, 1.05, "onb", arm="up"), 1, .5)
     return scene(svg + foot(note), say, _title(head))
 
 
@@ -306,7 +306,7 @@ def seesaw(head, heavy, light, say, note=""):
     def stack(n, x):
         n, r = min(n, 60), random.Random(5)
         th = min(9, 330 / max(n, 1))
-        return "".join(fx("drop", rect(x - 105, -22 - (i + 1) * th, round(210 * r.uniform(.8, 1)), th * .62, "ink" if i % 6 == 0 else "stone", 2), 0, .3 + i * .03) for i in range(n))
+        return "".join(fx("drop", rect(x - 105, -22 - (i + 1) * th, round(210 * r.uniform(.8, 1)), th * .62, "ink" if i % 6 == 0 else "stone", 2), 0, .3 + 1.5 * ease_time((i + 1) / n)) for i in range(n))
     beam = rect(-560, -14, 1120, 28, "c", 14)
     left = stack(heavy[0], -430)
     right = fx("drop", rect(325, -52, 210, 30, "a", 6), 1, 0)

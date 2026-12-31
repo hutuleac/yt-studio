@@ -12,8 +12,7 @@ def one_number():
     grain = rect(-200, -200, 400, 400, "b", 40) + path("M-200 -110L-60 -200M-200 40L90 -200", "onb", 6)
     s += floor(760) + circle(940, 722, 38, "c") + rect(1440, 650, 70, 110, "stone", 8)
     # the counter's ease-in-out, so the grain and its number grow together
-    s += mv(at(0, -200, grain), {0: (1210, 760, 0, .1), 1: (1210, 760, 0, 1)}, 1.4).replace(
-        'style="', 'style="transition-timing-function:cubic-bezier(.65,0,.35,1);')
+    s += mv(at(0, -200, grain), {0: (1210, 760, 0, .1), 1: (1210, 760, 0, 1)}, 1.4, clock=True)
     s += foot("From Bloodshot's launch clip, as shown in the video. The code is simplified.")
     return S.scene(heads([(0, "A detail is *one number*"), (1, "Change it, *nothing else* moves")]) + s,
                    "In a film written as code, a detail is a value you can edit. Here a grain of salt goes from size 30 to 300, and the rest of the shot stays as it was.",

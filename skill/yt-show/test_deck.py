@@ -35,6 +35,10 @@ assert not bad, "\n".join(bad)
 assert kit.wrap("one *two three* four", 60, 20) == ["one", "*two*", "*three*", "four"]
 # the counter's clock: half the value at half the time, all of it at the end
 assert kit.ease_time(.5) == .5 and kit.ease_time(1) == 1
+# a bar beside a counting number moves on the counter's curve, not the soft landing curve
+assert S.bars("x", [("a", 1), ("b", 2)], "s")["svg"].count("growx clock") == 2
+assert S.gauges("x", [("a", 50, "ok")], "s")["svg"].count("growx clock") == 1
+assert 'class="mv clock"' in kit.mv("", {0: (0, 0)}, clock=True) and 'class="mv"' in kit.mv("", {0: (0, 0)})
 # beats: arrival plus one press per row; a travelling object counts too
 assert build.beats(S.versus("A", "B", [("a", "b"), ("c", "d")], "x")["svg"]) == 2
 assert build.beats(kit.mv("", {0: (0, 0), 3: (1, 1)})) == 3

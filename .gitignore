@@ -4,3 +4,4 @@ __pycache__/
 .gstack/
 _ingest/
 .claude/settings.local.json
+.impeccable/audit/

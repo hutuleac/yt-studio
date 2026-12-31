@@ -28,7 +28,7 @@ Choose by the shape of the idea. `head` is a string or `[(beat, text), ...]` whe
 | Scene | Use when | Call |
 |---|---|---|
 | versus | Then and now, habit by habit | `versus(left, right, [(old, new)], say)`; up to 5 rows |
-| pick | Two approaches, one is wrong | `pick(head, (title, [points]), (title, [points]), say)`; the second is crossed out |
+| pick | Two approaches, one is wrong | `pick(head, (title, [points]), (title, [points]), say)`; the second gets a cross beside its title |
 | rewrite | The wording itself is the lesson | `rewrite(head, (label, "text with [phrases]", verdict), (...), say)` |
 | race | The same job with and without something | `race(head, (title, has_file, passed), (...), say)` |
 

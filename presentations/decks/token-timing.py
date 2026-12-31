@@ -6,11 +6,12 @@ $8 input, $10 five-minute write, $16 one-hour write, $0.20 cache read. 16 / 0.20
 
 def history():
     """Message two is the old message plus the new one: token squares pile up beside their count."""
-    def squares(n, start, fill, b, d):
-        return "".join(fx("drop", rect(90 + (start + i) % 5 * 130, 250 + (start + i) // 5 * 130, 112, 112, fill, 12), b, d + i * .07) for i in range(n))
+    def squares(n, start, fill, b):
+        # each square lands as the counter passes it
+        return "".join(fx("drop", rect(90 + (start + i) % 5 * 130, 250 + (start + i) // 5 * 130, 112, 112, fill, 12), b, .4 + .9 * ease_time((i + 1) / n)) for i in range(n))
     svg = heads([(0, "Primul schimb, *9 tokeni*"), (1, "Următorul *retrimite tot*")])
     svg += "".join(ghost(90 + i % 5 * 130, 250 + i // 5 * 130, 112, 112) for i in range(15))
-    svg += squares(9, 0, "stone", 0, .2) + squares(6, 9, "a", 1, .2)
+    svg += squares(9, 0, "stone", 0) + squares(6, 9, "a", 1)
     svg += count(880, 480, {0: 9, 1: 15}, 300, fill="b", d=.4, dur=.9) + text(888, 560, "tokeni în conversație", 44)
     svg += rect(888, 640, 36, 36, "stone", 6) + text(944, 670, "9 din istoric", 38)
     svg += fx("fade", rect(888, 700, 36, 36, "a", 6) + text(944, 730, "6 noi, scriși de tine", 38), 1, .6)

@@ -62,7 +62,7 @@ DECK = {
                "A hard cut looked great because GitHub puts the tag near the top. Combined with tool search, two smaller models then got only one run in three right."),
         tool_search(),
         S.sorter([(0, "What keeps the *cache?*")], [("append a result", True), ("deferred tool", True), ("same tool list", True), ("edit a tool", False), ("add one up top", False)],
-                 "A cached token costs about a tenth of a fresh one, as long as the start of the prompt stays identical. Change the tool list mid-run and the whole cache is lost.",
+                 "A cached token costs a tenth of a fresh one or less, depending on the model, as long as the start of the prompt stays identical. Change the tool list mid-run and the whole cache is lost.",
                  yes="Cache kept", no="Cache lost", judge="Each change", person_waits=False, note="Anthropic docs, 31 December 2026"),
         S.versus("Tool by tool", "Code Mode",
                  [("A turn per call", "One script"), ("Raw data in chat", "Data stays in a sandbox"), ("Every reply is read", "Only a summary is read")],
