@@ -657,11 +657,16 @@ def lesson_index():
     return where
 
 
+def note_href(nid, here, where):
+    """Where [[nid]] points: down this page, into the lesson that teaches it, or nowhere."""
+    if nid in here:
+        return f"#{nid}"
+    return f"{where[nid]}.html#{nid}" if nid in where else None
+
+
 def render_note(n, idx, total, bridge, here, where):
     def href(nid):
-        if nid in here:
-            return f"#{nid}"
-        return f"{where[nid]}.html#{nid}" if nid in where else None
+        return note_href(nid, here, where)
 
     o = []
     if bridge:
@@ -898,7 +903,7 @@ def build_deck(L, notes):
     if c:
         slides.append((
             "close",
-            f'<div class="words"><h2>{e(c["title"])}</h2><p class="lead">{e(c["body"])}</p></div>'
+            f'<div class="words"><h2>{e(c["title"])}</h2><p class="lead">{prose(c["body"])}</p></div>'
             f'<div class="frame">{art.svg(L["id"])}</div>',
         ))
 
@@ -948,6 +953,10 @@ def build_lesson(path):
         notes[i] = load(f, "NOTE")
         check_note(i, notes[i])
 
+    for ref in re.findall(r"\[\[([^\]]+)\]\]", (L.get("closing") or {}).get("body", "")):
+        if not (NOTES / f"{ref}.py").exists():
+            raise SystemExit(f"{path.name}: closing links [[{ref}]], which is not a note")
+
     # The concept graph is enforced, not decorative: a note may not appear before its prerequisite.
     seen = []
     for nid in L["notes"]:
@@ -986,7 +995,7 @@ def build_lesson(path):
     c = L.get("closing")
     if c:
         body.append(
-            f'<div class="close">{art.svg(L["id"], 1)}<div><h2>{e(c["title"])}</h2><p>{e(c["body"])}</p>'
+            f'<div class="close">{art.svg(L["id"], 1)}<div><h2>{e(c["title"])}</h2><p>{prose(c["body"], lambda nid: note_href(nid, L["notes"], where))}</p>'
             f'<div class="goes"><a class="go go-read" href="{e(L["id"])}-deck.html">Present it {ICON["deck"]}</a>'
             f'<a class="go go-deck" href="index.html">All lessons {ICON["read"]}</a></div></div></div>'
         )
