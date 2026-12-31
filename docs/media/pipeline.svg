@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 220" role="img" aria-label="A short video becomes a note, notes become a lesson, a lesson becomes a page and a deck">
+<style>
+text{font:700 20px system-ui,-apple-system,Segoe UI,sans-serif;text-anchor:middle}
+.s{font-weight:400;font-size:13px;opacity:.85}
+.w{fill:#fff}.k{fill:#221a05}
+.line{stroke:#8b93a7;stroke-width:3;fill:none;stroke-dasharray:6 8;animation:flow 1s linear infinite}
+.box{animation:pop 6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.b2{animation-delay:1.5s}.b3{animation-delay:3s}.b4{animation-delay:4.5s}
+@keyframes flow{to{stroke-dashoffset:-28}}
+@keyframes pop{0%,22%,100%{transform:scale(1)}10%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.line,.box{animation:none}}
+</style>
+<rect width="960" height="220" rx="18" fill="#101522"/>
+<path class="line" d="M195 110H265M435 110H505M675 110H745"/>
+<g class="box"><rect x="25" y="55" width="170" height="110" rx="16" fill="#ff6b4a"/><path d="M95 72l30 18-30 18z" fill="#fff"/><text class="w" x="110" y="132">Short video</text><text class="w s" x="110" y="152">one idea</text></g>
+<g class="box b2"><rect x="265" y="55" width="170" height="110" rx="16" fill="#2743d3"/><path d="M335 72h30v36h-30zM341 82h18M341 90h18M341 98h11" fill="none" stroke="#fff" stroke-width="3"/><text class="w" x="350" y="132">Note</text><text class="w s" x="350" y="152">one concept</text></g>
+<g class="box b3"><rect x="505" y="55" width="170" height="110" rx="16" fill="#0d7350"/><circle cx="564" cy="90" r="13" fill="#ffc93c"/><circle cx="590" cy="90" r="13" fill="#ffb3d1"/><circle cx="616" cy="90" r="13" fill="#fff"/><text class="w" x="590" y="132">Lesson</text><text class="w s" x="590" y="152">in teaching order</text></g>
+<g class="box b4"><rect x="745" y="55" width="190" height="110" rx="16" fill="#ffb81f"/><path d="M806 73h24v34h-24zM840 77h40v26h-40z" fill="none" stroke="#221a05" stroke-width="3"/><text class="k" x="840" y="132">Page + Deck</text><text class="k s" x="840" y="152">read it or present it</text></g>
+</svg>
